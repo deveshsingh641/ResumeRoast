@@ -62,3 +62,31 @@ def test_rescore_bullet_endpoint():
     assert data["ok"] is True
     assert data["after_score"] > data["before_score"]
     assert data["delta"] > 0
+
+
+def test_javascript_no_false_positive_spellcheck():
+    resume_text = (
+        "Alex Kumar\nSoftware Engineer\nExperience:\n"
+        "Built modular REST APIs using Node.js and Express.\n"
+        "Implemented JWT authentication and RBAC in React.\n"
+        "Skills:\nLanguages (OOP): C++, Python, JavaScript (ES6+), TypeScript, SQL\n"
+    )
+    res = ai_analyzer._generate_fallback_roast(resume_text, language="en-US")
+    for iss in res.get("issues", []):
+        assert iss.get("category") != "typo", f"False-positive typo on valid JavaScript skill: {iss}"
+
+
+def test_rescore_bullet_recognizes_implemented_and_skills():
+    resp = client.post(
+        "/api/roast/rescore-bullet",
+        json={
+            "original_bullet": "• Implemented JWT authentication and RBAC",
+            "edited_bullet": "• Implemented JWT authentication and RBAC serving 25k users with 99.9% uptime",
+            "language": "en-US",
+        },
+    )
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["after_score"] >= 80
+    assert data["delta"] > 0
+

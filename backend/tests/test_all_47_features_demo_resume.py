@@ -463,8 +463,9 @@ class TestAll47FeaturesDemoResume(unittest.TestCase):
         # Publish
         res_pub = self.client.post("/api/wall/publish", json={"roast_id": roast_id})
         self.assertIn(res_pub.status_code, [200, 201])
-        # Retrieve
-        res_wall = self.client.get("/api/wall?tab=all")
+        # Retrieve from the matching wall type ('fame' or 'shame')
+        pub_type = res_pub.json().get("type", "shame")
+        res_wall = self.client.get(f"/api/wall?type={pub_type}")
         self.assertEqual(res_wall.status_code, 200)
         items = res_wall.json().get("items", [])
         self.assertGreaterEqual(len(items), 1)

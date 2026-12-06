@@ -715,16 +715,21 @@ class RescoreBulletRequest(BaseModel):
 
 
 def _score_bullet_strength(text: str) -> tuple[int, list[str]]:
-    clean = (text or "").strip()
+    clean = re.sub(r"^[\s•\-\*▪→]+", "", (text or "")).strip()
     if not clean:
         return 10, ["Empty bullet point."]
     lower = clean.lower()
     score = 38
     tips: list[str] = []
 
+    if re.match(r"^(languages|frameworks|skills|tools|technologies|databases)\b", lower):
+        return 68, ["Skills list looks clean — keep proving these with metrics inside your Experience bullets."]
+
     strong_verbs = (
         "built", "architected", "reduced", "increased", "cut", "scaled", "launched",
         "shipped", "optimized", "automated", "designed", "engineered", "led", "drove", "migrated",
+        "implemented", "developed", "created", "deployed", "integrated", "managed", "maintained",
+        "achieved", "delivered", "spearheaded", "orchestrated", "improved", "boosted", "wrote", "established",
     )
     weak_phrases = ("responsible for", "worked on", "helped with", "assisted", "duties included", "passionate", "hardworking")
 

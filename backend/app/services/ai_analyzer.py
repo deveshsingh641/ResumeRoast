@@ -1473,10 +1473,10 @@ def _generate_fallback_roast(
                         "fix": fix_advice,
                     })
 
-    # Typos check in skills or text
+    # Typos check in skills or text (word-boundary safe so 'javascript' never matches 'javascrip')
     for line in lines:
         lower = line.lower()
-        if any(mis in lower for mis in ["skils", "pythno", "javascrip", "mangment", "experiance"]):
+        if re.search(r"\b(skils|pythno|javascrip|mangment|experiance|recieve|seperate|occured)\b", lower):
             fallback_text = joke_bank.get("typo", [default_cat_joke])[0]
             roast_text = _select_roast("typo", line, fallback_text)
             fix_advice = _generate_domain_fix(line, domain, "typo", lang, used_fixes)
@@ -2018,6 +2018,20 @@ def analyze_resume(resume_text: str, language: str = DEFAULT_LANGUAGE, persona: 
     # 4. Fallback if external API calls fail
     if not data:
         data = _generate_fallback_roast(resume_text, exclusion_block, language=lang)
+        if persona_key == "desi_hr":
+            data["one_line_verdict"] = (
+                "Desi HR Verdict: Resume mein tech stack toh mast hai, par asli numbers aur impact kahan chhupaye hain boss? 🧐"
+                if lang == "hi-IN"
+                else "Desi HR Verdict: Nice tech stack, boss — but where are the real scale numbers and impact? 🧐"
+            )
+        elif persona_key == "faang_staff":
+            data["one_line_verdict"] = (
+                "FAANG Staff Review: Tech list looks decent, but P99 latency, throughput, and system scale metrics are missing ⚙️"
+            )
+        elif persona_key == "yc_founder":
+            data["one_line_verdict"] = (
+                "YC Founder Review: Cut the fluff — show me what you shipped 0-to-1 and how many users cared 🚀"
+            )
         _validate_no_metrics_categorization(data)
         _validate_temporal_accuracy(data, language=lang)
 

@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
+import { useTranslation } from "react-i18next";
+import { normalizeLang } from "@/i18n/detector";
 
 interface RoastReactionsProps {
   roastId: string;
@@ -25,6 +27,8 @@ export default function RoastReactions({
   roastId,
   className = "",
 }: RoastReactionsProps) {
+  const { i18n } = useTranslation();
+  const isHinglish = normalizeLang(i18n.language) === "hi-IN";
   const [reactions, setReactions] = useState<Record<string, number>>({
     laugh: 0,
     fire: 0,
@@ -121,7 +125,7 @@ export default function RoastReactions({
       <div className="flex items-center gap-1.5 text-left">
         <span className="text-xs">💬</span>
         <span className="font-mono text-[11px] text-tan-dim tracking-wider uppercase">
-          React Karo:
+          {isHinglish ? "React Karo:" : "React:"}
         </span>
       </div>
 

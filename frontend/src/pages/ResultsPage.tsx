@@ -399,11 +399,11 @@ export default function ResultsPage() {
         <div className="max-w-[960px] mx-auto flex items-center justify-between gap-2">
           <Link
             to="/"
-            className="font-display text-base sm:text-lg tracking-tight text-paper select-none shrink-0"
+            className="font-display text-sm sm:text-lg tracking-tight text-paper select-none shrink-0"
           >
             RESUME<span className="text-stamp">ROAST</span>
           </Link>
-          <div className="flex items-center gap-2 sm:gap-4">
+          <div className="flex items-center gap-1.5 sm:gap-4 min-w-0">
             <SoundToggle compact={true} />
             <Link
               to="/battle"

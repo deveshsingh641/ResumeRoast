@@ -1,10 +1,16 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { normalizeLang } from "@/i18n/detector";
 import { getAppUrl } from "@/utils/appUrl";
 
 export default function ReferralChallenge() {
+  const { i18n } = useTranslation();
+  const isHinglish = normalizeLang(i18n.language) === "hi-IN";
   const [copied, setCopied] = useState(false);
   const challengeLink = getAppUrl();
-  const shareMessage = `Bhai apna resume test karwa ke dikha, dekhein kiska score zyada bura hai 😂🔥: ${challengeLink}`;
+  const shareMessage = isHinglish
+    ? `Bhai apna resume test karwa ke dikha, dekhein kiska score zyada bura hai 😂🔥: ${challengeLink}`
+    : `Test your resume on ResumeRoast and let's see who gets roasted harder 😂🔥: ${challengeLink}`;
   const whatsappUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(shareMessage)}`;
 
   const handleCopy = async () => {
@@ -23,12 +29,14 @@ export default function ReferralChallenge() {
             <span>🔥 DARE CHALLENGE</span>
           </div>
           <h4 className="font-display text-base sm:text-lg text-paper mb-1">
-            3 dosto ko roast karwao, apna next roast free mein full unlock ho
-            jayega
+            {isHinglish
+              ? "3 dosto ko roast karwao, apna next roast free mein full unlock ho jayega"
+              : "Invite 3 friends to get roasted and unlock your next full report free"}
           </h4>
           <p className="font-mono text-xs text-tan-dim leading-relaxed">
-            WhatsApp group mein link phenko aur dekho kiske resume ka band bajta
-            hai.
+            {isHinglish
+              ? "WhatsApp group mein link phenko aur dekho kiske resume ka band bajta hai."
+              : "Drop the link in your group chat and see whose resume survives."}
           </p>
         </div>
 
@@ -39,7 +47,7 @@ export default function ReferralChallenge() {
             rel="noopener noreferrer"
             className="btn-primary !py-2 !px-4 !text-xs !bg-emerald-600 hover:!bg-emerald-500 !border-emerald-500 flex items-center justify-center gap-1.5 font-bold"
           >
-            <span>Dosto ko bhej 📲</span>
+            <span>{isHinglish ? "Dosto ko bhej 📲" : "Send to Friends 📲"}</span>
           </a>
 
           <button

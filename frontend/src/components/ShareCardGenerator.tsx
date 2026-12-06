@@ -171,7 +171,7 @@ export default function ShareCardGenerator({
       {/* 2.3 Visual Card Style Selector Toggle */}
       <div className="flex items-center justify-between gap-2 border-b border-white/[0.08] pb-3">
         <span className="font-mono text-xs text-tan-dim uppercase tracking-wider">
-          Card Style Chuno:
+          {isHinglish ? "Card Style Chuno:" : "Choose Card Style:"}
         </span>
         <div className="flex items-center gap-1.5 p-1 bg-white/[0.04] border border-white/[0.08] rounded-sm">
           <button
@@ -256,8 +256,17 @@ export default function ShareCardGenerator({
                   marginBottom: 28,
                 }}
               >
-                MERA RESUME HO GAYA <br />
-                <span style={{ color: "#E8422D" }}>ROAST 🔥</span>
+                {isHinglish ? (
+                  <>
+                    MERA RESUME HO GAYA <br />
+                    <span style={{ color: "#E8422D" }}>ROAST 🔥</span>
+                  </>
+                ) : (
+                  <>
+                    MY RESUME JUST GOT <br />
+                    <span style={{ color: "#E8422D" }}>ROASTED 🔥</span>
+                  </>
+                )}
               </div>
 
               <div
@@ -295,7 +304,9 @@ export default function ShareCardGenerator({
                 color: "#8A8168",
               }}
             >
-              Apna resume bhi roast karwao 👉 resumeroast.app
+              {isHinglish
+                ? "Apna resume bhi roast karwao 👉 resumeroast.app"
+                : "Get your resume roasted too 👉 resumeroast.app"}
             </div>
           </div>
         ) : (
@@ -438,7 +449,11 @@ export default function ShareCardGenerator({
                 }}
               >
                 <span>TORN FROM DESK ARCHIVES</span>
-                <span>resumeroast.app 👉 apna resume bacha le</span>
+                <span>
+                  {isHinglish
+                    ? "resumeroast.app 👉 apna resume bacha le"
+                    : "resumeroast.app 👉 save your resume"}
+                </span>
               </div>
             </div>
           </div>
@@ -452,7 +467,15 @@ export default function ShareCardGenerator({
             <div className="flex-1 text-left">
               <p className="section-label mb-2">Desk Verdict Card Preview</p>
               <p className="font-display text-xl text-paper leading-tight">
-                Mera resume ho gaya <span className="text-stamp">roast.</span>
+                {isHinglish ? (
+                  <>
+                    Mera resume ho gaya <span className="text-stamp">roast.</span>
+                  </>
+                ) : (
+                  <>
+                    My resume just got <span className="text-stamp">roasted.</span>
+                  </>
+                )}
               </p>
               <p className="font-mono text-xs text-tan-dim mt-2 line-clamp-2">
                 "{topRoast}"
@@ -507,7 +530,7 @@ export default function ShareCardGenerator({
           disabled={isGenerating}
           className="btn-primary flex-1 justify-center !bg-emerald-600 hover:!bg-emerald-500 !border-emerald-500 font-bold text-sm tracking-wide flex items-center gap-2"
         >
-          <span>Status pe daal de</span>
+          <span>{isHinglish ? "Status pe daal de" : "Share on WhatsApp"}</span>
           <span>📲</span>
         </button>
 
