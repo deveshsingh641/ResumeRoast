@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import axios from "axios";
 import { useTranslation } from "react-i18next";
 import { normalizeLang } from "@/i18n/detector";
@@ -32,6 +32,7 @@ export default function BulletRewriterModal({
   const [options, setOptions] = useState<BulletRewriteOption[]>([]);
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const lastRewrittenRef = useRef<string>("");
 
   // Sync initial bullet when opened
   useEffect(() => {
@@ -39,9 +40,12 @@ export default function BulletRewriterModal({
       setBullet(initialBullet);
       setRole(initialRole);
       setError(null);
-      // If we opened with a non-empty initial bullet, auto-generate rewrites
-      if (initialBullet.trim().length >= 10 && options.length === 0) {
-        handleRewrite(initialBullet, initialRole);
+      if (initialBullet !== lastRewrittenRef.current) {
+        setOptions([]);
+        if (initialBullet.trim().length >= 10) {
+          lastRewrittenRef.current = initialBullet;
+          handleRewrite(initialBullet, initialRole);
+        }
       }
     }
   }, [isOpen, initialBullet, initialRole]);

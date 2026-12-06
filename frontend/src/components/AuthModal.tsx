@@ -40,7 +40,23 @@ export default function AuthModal({
   const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const wakeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const elapsedTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isOpenRef = useRef(isOpen);
+  isOpenRef.current = isOpen;
   const lastCheckedEmailRef = useRef<string>("");
+
+  useEffect(() => {
+    if (!isOpen && closeTimerRef.current) {
+      clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+    return () => {
+      if (closeTimerRef.current) {
+        clearTimeout(closeTimerRef.current);
+        closeTimerRef.current = null;
+      }
+    };
+  }, [isOpen]);
 
   // Sync / Login execution function
   const performSync = async (
@@ -138,7 +154,9 @@ export default function AuthModal({
             : `👑 Pro plan verified & active for ${cleanEmail}! Unlimited access is enabled.`,
         );
 
-        setTimeout(() => {
+        if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+        closeTimerRef.current = setTimeout(() => {
+          if (!isOpenRef.current) return;
           if (onSuccess) onSuccess();
           onClose();
         }, 1200);
@@ -165,7 +183,9 @@ export default function AuthModal({
               : `✓ Welcome! Signed in as ${cleanEmail} (Free Tier — 1 roast/day).`,
           );
           // Auto-close smoothly so the user isn't stuck on the modal
-          setTimeout(() => {
+          if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+          closeTimerRef.current = setTimeout(() => {
+            if (!isOpenRef.current) return;
             if (onSuccess) onSuccess();
             onClose();
           }, 1400);

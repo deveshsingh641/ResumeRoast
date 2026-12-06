@@ -46,6 +46,14 @@ export default function RoastBackChat({
     },
   ]);
 
+  useEffect(() => {
+    setMessages((prev) =>
+      prev.length > 0 && prev[0].id === "init-1"
+        ? [{ ...prev[0], text: initialGreeting }, ...prev.slice(1)]
+        : prev,
+    );
+  }, [initialGreeting]);
+
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   };

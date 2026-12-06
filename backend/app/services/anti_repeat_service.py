@@ -225,7 +225,7 @@ class AntiRepeatMemory:
         if not unique_pool:
             return []
 
-        sample_k = min(sample_size, len(unique_pool))
+        sample_k = max(0, min(sample_size, len(unique_pool)))
         return random.sample(unique_pool, sample_k)
 
     def build_exclusion_prompt(
@@ -247,7 +247,7 @@ class AntiRepeatMemory:
                 pool.extend(ENGLISH_JOKE_BANKS.get(cat, []))
             if not pool:
                 return ""
-            sample_k = min(sample_size, len(pool))
+            sample_k = max(0, min(sample_size, len(pool)))
             exclusions = random.sample(pool, sample_k)
         else:
             exclusions = self.get_sample_exclusions(categories=categories, sample_size=sample_size)

@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
+import { useTranslation } from "react-i18next";
+import { normalizeLang } from "@/i18n/detector";
 
 interface SuggestionModalProps {
   isOpen: boolean;
@@ -19,6 +21,8 @@ export default function SuggestionModal({
   isOpen,
   onClose,
 }: SuggestionModalProps) {
+  const { i18n } = useTranslation();
+  const isHinglish = normalizeLang(i18n.language) === "hi-IN";
   const [text, setText] = useState("");
   const [category, setCategory] = useState<CategoryType>("feature");
   const [email, setEmail] = useState("");
@@ -134,7 +138,9 @@ export default function SuggestionModal({
               {message}
             </p>
             <p className="font-handwritten text-xl text-amber-300 rotate-[-1deg]">
-              "Founder's desk par note chipka diya hai 📝"
+              {isHinglish
+                ? "\"Founder's desk par note chipka diya hai 📝\""
+                : "\"Pinned your note to the founder's desk 📝\""}
             </p>
             <div className="pt-3">
               <button
@@ -206,7 +212,11 @@ export default function SuggestionModal({
                   maxLength={2000}
                   value={text}
                   onChange={(e) => setText(e.target.value)}
-                  placeholder="Kuch naya idea hai? e.g. 'Add LinkedIn job matcher' or 'Give an option to edit bullet rewrites directly' 💭"
+                  placeholder={
+                    isHinglish
+                      ? "Kuch naya idea hai? e.g. 'Add LinkedIn job matcher' or 'Give an option to edit bullet rewrites directly' 💭"
+                      : "Got an idea? e.g. 'Add LinkedIn job matcher' or 'Let users export tailored resumes' 💭"
+                  }
                   className="w-full bg-black/50 border border-white/15 focus:border-amber-400 rounded p-3 font-mono text-xs text-paper placeholder:text-stone-600 focus:outline-none transition-colors resize-none leading-relaxed"
                 />
               </div>

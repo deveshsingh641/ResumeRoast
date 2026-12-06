@@ -26,9 +26,16 @@ export default function VoiceNoteBubble({
   const [error, setError] = useState<string | null>(null);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const activeRoastIdRef = useRef(roastId);
+  activeRoastIdRef.current = roastId;
+  const playTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Reset audio playback whenever roastId changes
   useEffect(() => {
+    if (playTimerRef.current) {
+      clearTimeout(playTimerRef.current);
+      playTimerRef.current = null;
+    }
     if (audioRef.current) {
       audioRef.current.pause();
     }
@@ -38,22 +45,31 @@ export default function VoiceNoteBubble({
     setDuration(0);
     setCurrentTime(0);
     setError(null);
+    return () => {
+      if (playTimerRef.current) {
+        clearTimeout(playTimerRef.current);
+        playTimerRef.current = null;
+      }
+    };
   }, [roastId]);
 
   // Generate or fetch voice roast
   const handleGenerateVoice = async () => {
     const lang = getCurrentLanguage();
+    const requestRoastId = roastId;
     try {
       setLoading(true);
       setError(null);
       const { data } = await axios.post(
-        `/api/roast/${roastId}/voice?lang=${lang}`,
+        `/api/roast/${requestRoastId}/voice?lang=${lang}`,
       );
+      if (activeRoastIdRef.current !== requestRoastId) return;
       setAudioUrl(data.audio_url);
       setScript(data.script);
       if (data.duration_seconds) setDuration(data.duration_seconds);
 
-      setTimeout(() => {
+      playTimerRef.current = setTimeout(() => {
+        if (activeRoastIdRef.current !== requestRoastId) return;
         if (audioRef.current) {
           audioRef.current
             .play()

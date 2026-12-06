@@ -1,10 +1,18 @@
+import { useTranslation } from "react-i18next";
+import { normalizeLang } from "@/i18n/detector";
+
 interface PaperSkeletonProps {
   label?: string;
 }
 
-export default function PaperSkeleton({
-  label = "Desk pe report taiyyar ho rahi hai…",
-}: PaperSkeletonProps) {
+export default function PaperSkeleton({ label }: PaperSkeletonProps) {
+  const { i18n } = useTranslation();
+  const isHinglish = normalizeLang(i18n.language) === "hi-IN";
+  const resolvedLabel =
+    label ||
+    (isHinglish
+      ? "Desk pe report taiyyar ho rahi hai…"
+      : "Preparing your roast report on the desk…");
   return (
     <main className="min-h-screen flex flex-col items-center justify-center p-6 text-center select-none relative overflow-hidden">
       {/* Tilted placeholder paper sheet */}
@@ -60,7 +68,7 @@ export default function PaperSkeleton({
       <div className="mt-8 flex items-center gap-2">
         <span className="inline-block w-2 h-2 rounded-full bg-stamp animate-ping" />
         <p className="font-mono text-xs text-tan-dim tracking-wider uppercase">
-          {label}
+          {resolvedLabel}
         </p>
       </div>
     </main>

@@ -106,7 +106,7 @@ async def waitlist_entries(request: Request, limit: int = 100) -> JSONResponse:
     if not verify_admin_access(request):
         raise HTTPException(status_code=401, detail="Unauthorized: Founder access only")
 
-    entries = database.get_waitlist_entries(limit=min(limit, 200))
+    entries = database.get_waitlist_entries(limit=min(max(limit, 1), 200))
     masked_entries = []
     for entry in entries:
         em = entry.get("email", "")

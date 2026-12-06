@@ -25,8 +25,8 @@ load_dotenv()
 def _generate_fallback_battle(f1: dict, f2: dict, language: str = DEFAULT_LANGUAGE) -> dict[str, Any]:
     """Deterministic fallback comparator if external AI call is unavailable."""
     lang = normalize_language(language)
-    s1 = f1.get("overall_score", 50)
-    s2 = f2.get("overall_score", 50)
+    s1 = f1.get("overall_score") if f1.get("overall_score") is not None else 50
+    s2 = f2.get("overall_score") if f2.get("overall_score") is not None else 50
     diff = s1 - s2
 
     if lang == "hi-IN":
@@ -124,6 +124,7 @@ Declare the winner and generate the savage comparative JSON verdict now.
                         raw_text = res.json()["choices"][0]["message"]["content"]
                         data = _extract_json(raw_text)
                         if "winner" in data and "verdict" in data:
+                            data.setdefault("margin", "close")
                             return data
             except Exception as e:
                 logger.debug(f"Groq battle error on {g_model}: {e}")

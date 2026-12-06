@@ -113,13 +113,17 @@ export function loadRazorpaySDK(): Promise<boolean> {
         }
       }
 
-      existingScript.addEventListener("load", () => {
+      const handleLoad = () => {
+        clearInterval(interval);
         resolve(Boolean(window.Razorpay));
-      });
-      existingScript.addEventListener("error", () => {
+      };
+      const handleError = () => {
+        clearInterval(interval);
         loadPromise = null;
         resolve(false);
-      });
+      };
+      existingScript.addEventListener("load", handleLoad);
+      existingScript.addEventListener("error", handleError);
 
       // Poll with 50ms interval for up to 5 seconds
       let checkCount = 0;

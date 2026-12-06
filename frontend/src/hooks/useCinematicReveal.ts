@@ -30,6 +30,8 @@ export function useCinematicReveal({
   const [isCompleted, setIsCompleted] = useState(!shouldAnimate);
 
   const timersRef = useRef<number[]>([]);
+  const onCompleteRef = useRef(onComplete);
+  onCompleteRef.current = onComplete;
 
   const clearAllTimers = useCallback(() => {
     timersRef.current.forEach((t) => clearTimeout(t));
@@ -45,10 +47,10 @@ export function useCinematicReveal({
     if (score >= 70) {
       setShowConfetti(true);
     }
-    if (onComplete) {
-      onComplete();
+    if (onCompleteRef.current) {
+      onCompleteRef.current();
     }
-  }, [clearAllTimers, onComplete, score]);
+  }, [clearAllTimers, score]);
 
   useEffect(() => {
     if (!shouldAnimate) {
@@ -109,7 +111,7 @@ export function useCinematicReveal({
         delay: 3500,
         run: () => {
           setIsCompleted(true);
-          if (onComplete) onComplete();
+          if (onCompleteRef.current) onCompleteRef.current();
         },
       },
     ];
@@ -123,7 +125,7 @@ export function useCinematicReveal({
     return () => {
       clearAllTimers();
     };
-  }, [shouldAnimate, score, onComplete, clearAllTimers]);
+  }, [shouldAnimate, score, clearAllTimers]);
 
   // Global click/tap or keydown to skip while sequence is running
   useEffect(() => {

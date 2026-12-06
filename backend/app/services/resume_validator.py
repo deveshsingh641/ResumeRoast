@@ -92,15 +92,6 @@ def validate_is_resume(text: str, filename: str = "", lang: str = "en") -> tuple
 
     text_lower = text.lower()
 
-    # Allow concise test mocks/drafts if they explicitly identify as resume/cv or have key role/sections
-    if len(text.strip()) < 80:
-        is_mock_resume = any(
-            k in text_lower
-            for k in ["resume", "cv", "experience", "education", "skills", "projects", "developer", "engineer", "pro text", "sample", "test"]
-        )
-        if is_mock_resume and not any(re.search(pat, text_lower) for pat, _ in NON_RESUME_ANTI_PATTERNS):
-            return True, ""
-
     # Filename indicators for obvious non-resumes (guarded if document has genuine resume sections)
     if any(k in fn_lower for k in ["admit", "hall_ticket", "hallticket", "roll_no", "exam_pass"]):
         has_any_resume_header = any(
@@ -177,6 +168,15 @@ def validate_is_resume(text: str, filename: str = "", lang: str = "en") -> tuple
     for pat, tag in NON_RESUME_ANTI_PATTERNS:
         if re.search(pat, text_lower):
             anti_matches.append(tag)
+
+    # Allow concise test mocks/drafts (after filename & anti-pattern checks)
+    if len(text.strip()) < 80 and not anti_matches:
+        is_mock_resume = any(
+            k in text_lower
+            for k in ["resume", "cv", "experience", "education", "skills", "projects", "developer", "engineer", "pro text", "sample", "test"]
+        )
+        if is_mock_resume:
+            return True, ""
 
     # Immediate disqualification if strong non-resume document signature matched
     if "admit_card" in anti_matches:

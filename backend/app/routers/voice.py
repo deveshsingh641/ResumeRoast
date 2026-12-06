@@ -5,6 +5,7 @@ Voice Note Roast Router — generates and serves WhatsApp-style Hinglish voice r
 
 import json
 import os
+import re
 from typing import Optional
 
 from fastapi import APIRouter, HTTPException, Request
@@ -112,6 +113,8 @@ async def get_voice_audio(roast_id: str, request: Request) -> FileResponse:
     """
     Stream or download the cached voice roast MP3 audio file.
     """
+    if not re.match(r"^[A-Za-z0-9_-]+$", roast_id):
+        raise HTTPException(status_code=400, detail="Invalid roast ID format.")
     lang = language_from_request(request)
     audio_path = voice_service.get_cached_voice_audio_path(roast_id, language=lang)
     if not audio_path or not os.path.exists(audio_path):

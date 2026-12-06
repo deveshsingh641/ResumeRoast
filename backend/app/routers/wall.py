@@ -49,7 +49,7 @@ async def publish_to_wall(req: PublishRequest, request: Request) -> JSONResponse
         except Exception:
             issues = []
 
-    if "overall_score" not in roast or not roast.get("one_line_verdict"):
+    if roast.get("overall_score") is None or not roast.get("one_line_verdict"):
         raise HTTPException(
             status_code=422,
             detail="Incomplete roast data: score and verdict are required to publish to Wall.",

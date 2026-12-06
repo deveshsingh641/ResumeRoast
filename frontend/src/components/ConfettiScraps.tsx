@@ -27,6 +27,8 @@ interface ConfettiScrapsProps {
 
 export default function ConfettiScraps({ onComplete }: ConfettiScrapsProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const onCompleteRef = useRef(onComplete);
+  onCompleteRef.current = onComplete;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -75,7 +77,7 @@ export default function ConfettiScraps({ onComplete }: ConfettiScrapsProps) {
 
       if (progress >= 1) {
         ctx.clearRect(0, 0, width, height);
-        if (onComplete) onComplete();
+        if (onCompleteRef.current) onCompleteRef.current();
         return;
       }
 
@@ -113,7 +115,7 @@ export default function ConfettiScraps({ onComplete }: ConfettiScrapsProps) {
     return () => {
       cancelAnimationFrame(animationFrameId);
     };
-  }, [onComplete]);
+  }, []);
 
   return (
     <canvas

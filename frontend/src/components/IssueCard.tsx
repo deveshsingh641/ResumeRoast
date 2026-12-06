@@ -50,7 +50,11 @@ export function IssueCard({
     feedback: string;
   } | null>(null);
   const categoryColor = getCategoryColor(issue.category);
-  const tagLabel = issue.badge_label?.trim() || getHinglishTag(issue.category);
+  const tagLabel =
+    issue.badge_label?.trim() ||
+    (isHinglish
+      ? getHinglishTag(issue.category)
+      : (issue.category || "FLAGGED").toUpperCase().replace(/-/g, " "));
 
   // 1.2 WhatsApp "Typing..." Indicator State & Session Cache
   const cardRef = useRef<HTMLDivElement>(null);

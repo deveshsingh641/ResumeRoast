@@ -18,7 +18,11 @@ export default function WorstLineTrophy({
   const isHinglish = normalizeLang(i18n.language) === "hi-IN";
   const [copied, setCopied] = useState(false);
 
-  const tagLabel = issue.badge_label?.trim() || getHinglishTag(issue.category);
+  const tagLabel =
+    issue.badge_label?.trim() ||
+    (isHinglish
+      ? getHinglishTag(issue.category)
+      : (issue.category || "FLAGGED").toUpperCase().replace(/-/g, " "));
 
   const shareText = isHinglish
     ? `🏆 BUZZWORD CHAMPION TROPHY 🏆\n\nMere resume ki sabse bekaar line pakdi gayi 😂:\n"${issue.quoted_text}"\n\nRed Pen Verdict: "${issue.roast}"\n\nApna resume test karwao: ${getAppUrl()}`

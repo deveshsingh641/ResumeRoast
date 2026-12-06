@@ -32,7 +32,10 @@ def send_suggestion_alert(
     load_dotenv()
     admin_recipient = os.getenv("ADMIN_NOTIFICATION_EMAIL", "deveshsingh20666@gmail.com").strip().strip('"').strip("'")
     smtp_host = os.getenv("SMTP_HOST", "").strip().strip('"').strip("'")
-    smtp_port = int(os.getenv("SMTP_PORT", "587"))
+    try:
+        smtp_port = int((os.getenv("SMTP_PORT") or "587").strip())
+    except ValueError:
+        smtp_port = 587
     smtp_user = os.getenv("SMTP_USER", "").strip().strip('"').strip("'")
     smtp_password = os.getenv("SMTP_PASSWORD", "").strip()
     if (smtp_password.startswith('"') and smtp_password.endswith('"')) or (smtp_password.startswith("'") and smtp_password.endswith("'")):
@@ -156,7 +159,10 @@ def send_payment_alert(
     load_dotenv()
     admin_recipient = os.getenv("ADMIN_NOTIFICATION_EMAIL", "deveshsingh20666@gmail.com").strip().strip('"').strip("'")
     smtp_host = os.getenv("SMTP_HOST", "").strip().strip('"').strip("'")
-    smtp_port = int(os.getenv("SMTP_PORT", "587"))
+    try:
+        smtp_port = int((os.getenv("SMTP_PORT") or "587").strip())
+    except ValueError:
+        smtp_port = 587
     smtp_user = os.getenv("SMTP_USER", "").strip().strip('"').strip("'")
     smtp_password = os.getenv("SMTP_PASSWORD", "").strip()
     if (smtp_password.startswith('"') and smtp_password.endswith('"')) or (smtp_password.startswith("'") and smtp_password.endswith("'")):

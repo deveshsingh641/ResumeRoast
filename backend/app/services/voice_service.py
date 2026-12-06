@@ -47,8 +47,10 @@ def build_voice_roast_script(
 
     # Pick top 2 roasts
     roast_points = []
-    for issue in issues[:2]:
-        r_text = _clean(issue.get("roast", ""))
+    for issue in (issues or [])[:2]:
+        if not isinstance(issue, dict):
+            continue
+        r_text = _clean(issue.get("roast") or "")
         if r_text:
             roast_points.append(r_text)
 
@@ -143,6 +145,16 @@ def _generate_synthetic_tone_mp3(output_path: str, duration_sec: int = 15) -> bo
         return False
 
 
+def _safe_audio_path(filename: str) -> str:
+    """Resolve audio path safely inside STORAGE_DIR to prevent path traversal."""
+    safe_name = re.sub(r"[^A-Za-z0-9._-]", "_", os.path.basename(filename))
+    resolved = os.path.realpath(os.path.join(STORAGE_DIR, safe_name))
+    storage_root = os.path.realpath(STORAGE_DIR)
+    if not (resolved == storage_root or resolved.startswith(storage_root + os.sep)):
+        raise ValueError("Invalid audio path")
+    return resolved
+
+
 def generate_voice_roast_audio(roast_id: str, script_text: str, language: str = DEFAULT_LANGUAGE) -> str:
     """
     Generates and caches MP3 audio for a given roast and language.
@@ -150,7 +162,7 @@ def generate_voice_roast_audio(roast_id: str, script_text: str, language: str = 
     """
     lang = normalize_language(language)
     cache_key = f"{roast_id}_{lang}"
-    out_file = os.path.join(STORAGE_DIR, f"{cache_key}.mp3")
+    out_file = _safe_audio_path(f"{cache_key}.mp3")
     if os.path.exists(out_file) and os.path.getsize(out_file) > 1000:
         return out_file
 
@@ -193,10 +205,10 @@ def get_cached_voice_audio_path(roast_id: str, language: str = DEFAULT_LANGUAGE)
     """Returns path to cached audio file if present."""
     lang = normalize_language(language)
     cache_key = f"{roast_id}_{lang}"
-    path = os.path.join(STORAGE_DIR, f"{cache_key}.mp3")
+    path = _safe_audio_path(f"{cache_key}.mp3")
     if os.path.exists(path) and os.path.getsize(path) > 500:
         return path
-    base_path = os.path.join(STORAGE_DIR, f"{roast_id}.mp3")
+    base_path = _safe_audio_path(f"{roast_id}.mp3")
     if os.path.exists(base_path) and os.path.getsize(base_path) > 500:
         return base_path
     return None
