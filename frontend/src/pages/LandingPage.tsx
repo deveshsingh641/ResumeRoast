@@ -612,6 +612,13 @@ export default function LandingPage() {
               >
                 🔥 <span className="hidden sm:inline">Wall</span>
               </Link>
+              <Link
+                to="/linkedin-roast"
+                className="font-mono text-[11px] sm:text-xs text-sky-400 hover:text-sky-300 transition-colors whitespace-nowrap"
+                title="Roast your LinkedIn headline or bio in 5 seconds"
+              >
+                💼 <span className="hidden sm:inline">LinkedIn</span>
+              </Link>
               <a
                 href="#sample"
                 className="font-mono text-xs text-tan-dim hover:text-tan transition-colors hidden md:inline"

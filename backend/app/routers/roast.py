@@ -9,7 +9,7 @@ import os
 import re
 from typing import Optional
 
-from fastapi import APIRouter, File, HTTPException, Request, UploadFile
+from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel
 
@@ -205,6 +205,7 @@ def _device_fingerprint(request: Request) -> str:
 async def create_roast(
     request: Request,
     file: UploadFile = File(...),
+    persona: Optional[str] = Form("default"),
 ) -> JSONResponse:
     raw_name = os.path.basename(file.filename or "resume.pdf")
     filename = re.sub(r"[^\w\.\-]", "_", raw_name)[:120] or "resume.pdf"
@@ -281,7 +282,12 @@ async def create_roast(
 
     # 3. Deduplication check (avoid double processing on rapid double-clicks from the same user/device)
     lang = language_from_request(request)
-    content_hash = hashlib.sha256(file_bytes + b":" + fingerprint.encode() + b":" + lang.encode()).hexdigest()
+    safe_persona = (persona or "default").strip().lower()
+    if safe_persona not in ("default", "faang_staff", "yc_founder", "desi_hr"):
+        safe_persona = "default"
+    content_hash = hashlib.sha256(
+        file_bytes + b":" + fingerprint.encode() + b":" + lang.encode() + b":" + safe_persona.encode()
+    ).hexdigest()
     existing_roast_id = database.check_dedup(content_hash)
     if existing_roast_id:
         existing_roast = database.get_roast(existing_roast_id)
@@ -336,7 +342,7 @@ async def create_roast(
 
     # 5. AI analysis
     try:
-        analysis = analyze_resume(resume_text, language=lang)
+        analysis = analyze_resume(resume_text, language=lang, persona=safe_persona)
     except RuntimeError as e:
         raise HTTPException(status_code=503, detail=str(e))
     except ValueError as e:
@@ -386,6 +392,7 @@ async def create_roast(
             "strengths": analysis["strengths"],
             "is_truncated": is_truncated,
             "was_document_truncated": was_truncated,
+            "persona": safe_persona,
         }
     )
 
@@ -699,6 +706,219 @@ async def get_interview_prep(roast_id: str, request: Request) -> JSONResponse:
         language=lang,
     )
     return JSONResponse(content={"ok": True, "data": prep_data.model_dump()})
+
+
+class RescoreBulletRequest(BaseModel):
+    original_bullet: str
+    edited_bullet: str
+    language: Optional[str] = None
+
+
+def _score_bullet_strength(text: str) -> tuple[int, list[str]]:
+    clean = (text or "").strip()
+    if not clean:
+        return 10, ["Empty bullet point."]
+    lower = clean.lower()
+    score = 38
+    tips: list[str] = []
+
+    strong_verbs = (
+        "built", "architected", "reduced", "increased", "cut", "scaled", "launched",
+        "shipped", "optimized", "automated", "designed", "engineered", "led", "drove", "migrated",
+    )
+    weak_phrases = ("responsible for", "worked on", "helped with", "assisted", "duties included", "passionate", "hardworking")
+
+    if any(lower.startswith(v) or f" {v} " in lower for v in strong_verbs):
+        score += 18
+    else:
+        tips.append("Start with a strong action verb (e.g., Built, Cut, Scaled, Optimized).")
+
+    if any(w in lower for w in weak_phrases):
+        score -= 15
+        tips.append("Remove passive phrases like 'responsible for' or 'worked on'.")
+
+    has_metric = bool(re.search(r"\d+(?:\.\d+)?\s*(?:%|\+|x|k|m|b|ms|s|hrs|hours|users|req|rps|₹|\$)|\$\d+|₹\d+", lower))
+    if has_metric:
+        score += 28
+    else:
+        tips.append("Add a concrete metric (%, ms, users, revenue, or time saved).")
+
+    if 10 <= len(clean.split()) <= 32:
+        score += 10
+    elif len(clean.split()) < 6:
+        score -= 10
+        tips.append("Add brief technical context + outcome.")
+
+    return max(12, min(98, score)), tips
+
+
+@router.post("/roast/rescore-bullet")
+@limiter.limit("30/minute")
+async def rescore_bullet(payload: RescoreBulletRequest, request: Request) -> JSONResponse:
+    """
+    Live interactive bullet re-scorer for ResultsPage.
+    Compares original bullet vs user's edited rewrite and returns score delta + feedback.
+    """
+    edited = (payload.edited_bullet or "").strip()
+    if len(edited) < 5:
+        raise HTTPException(status_code=422, detail="Edited bullet is too short to score.")
+
+    lang = payload.language or language_from_request(request)
+    is_hinglish = lang == "hi-IN"
+
+    before_score, _ = _score_bullet_strength(payload.original_bullet)
+    after_score, tips = _score_bullet_strength(edited)
+    delta = after_score - before_score
+
+    if delta >= 20:
+        feedback = (
+            f"🔥 Zabardast upgrade! +{delta} pts — recruiter ab isse skip nahi karega."
+            if is_hinglish
+            else f"🔥 Massive upgrade! +{delta} pts — strong action + measurable proof."
+        )
+    elif delta > 0:
+        feedback = (
+            f"👍 Better (+{delta} pts). " + (tips[0] if tips else "Aur ek metric add karke 85+ le jao!")
+            if is_hinglish
+            else f"👍 Stronger (+{delta} pts). " + (tips[0] if tips else "Solid improvement!")
+        )
+    else:
+        feedback = (
+            "😐 Abhi bhi thoda generic hai. " + (tips[0] if tips else "Exact % ya number daalo.")
+            if is_hinglish
+            else "😐 Still needs punch. " + (tips[0] if tips else "Add a concrete number or %.")
+        )
+
+    return JSONResponse(
+        content={
+            "ok": True,
+            "before_score": before_score,
+            "after_score": after_score,
+            "delta": delta,
+            "feedback": feedback,
+        }
+    )
+
+
+class LinkedInRoastRequest(BaseModel):
+    text: str
+    target_role: Optional[str] = "Software Engineer"
+    language: Optional[str] = None
+
+
+@router.post("/linkedin-roast")
+@limiter.limit("20/minute")
+async def roast_linkedin_bio(payload: LinkedInRoastRequest, request: Request) -> JSONResponse:
+    """
+    Zero-upload instant roast for LinkedIn Headlines and About bios.
+    Provides brutal critiques + 2 high-converting rewrites.
+    """
+    clean_text = (payload.text or "").strip()
+    if len(clean_text) < 10:
+        raise HTTPException(
+            status_code=422,
+            detail="Please paste at least 10 characters of your LinkedIn headline or bio.",
+        )
+
+    lang = payload.language or language_from_request(request)
+    is_hinglish = lang == "hi-IN"
+    role = (payload.target_role or "Software Engineer").strip()[:80]
+
+    # Try fast AI roast via Gemini or Groq, with deterministic fallback
+    ai_result = None
+    gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
+    if gemini_key:
+        try:
+            import httpx
+            import json as _json
+            prompt = (
+                f"You are a brutally honest tech recruiter roasting a candidate's LinkedIn headline/bio for '{role}'. "
+                f"Language style: {'Hinglish (witty Indian tech recruiter)' if is_hinglish else 'Sharp witty English'}. "
+                f"Return ONLY valid JSON with keys: "
+                f"score (int 10-95), verdict (string max 140 chars), "
+                f"critiques (array of 3 short savage strings), "
+                f"rewrites (array of 2 high-converting quantified LinkedIn headlines/bios for '{role}').\n\n"
+                f"Candidate LinkedIn text:\n{clean_text[:1200]}"
+            )
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={gemini_key}"
+            async with httpx.AsyncClient(timeout=8.0) as client_http:
+                resp = await client_http.post(
+                    url,
+                    json={
+                        "contents": [{"parts": [{"text": prompt}]}],
+                        "generationConfig": {"responseMimeType": "application/json", "temperature": 0.7},
+                    },
+                )
+                if resp.status_code == 200:
+                    raw = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
+                    parsed = _json.loads(raw)
+                    if isinstance(parsed, dict) and "score" in parsed and "rewrites" in parsed:
+                        ai_result = parsed
+        except Exception as e:
+            logger.warning(f"LinkedIn roast AI fallback triggered: {e}")
+
+    if not ai_result:
+        lower = clean_text.lower()
+        buzzwords = [
+            w for w in ("passionate", "enthusiast", "aspiring", "hardworking", "guru", "ninja", "rockstar", "ex-", "learner", "motivated")
+            if w in lower
+        ]
+        has_numbers = bool(re.search(r"\d+[%+kKmMxX]|\d+\s*(users|req|ms|years|projects)", clean_text))
+        base_score = 52 - (len(buzzwords) * 9) + (18 if has_numbers else -10) + (8 if len(clean_text) > 40 else -8)
+        score = max(14, min(88, base_score))
+
+        if is_hinglish:
+            verdict = (
+                "Bhai LinkedIn headline hai ya shaadi.com ka bio? Numbers kahan hain? 😭"
+                if score < 55
+                else "Decent hai boss, par recruiter ko 3 second mein hook karne ke liye proof daalo 🔥"
+            )
+            critiques = [
+                f"Buzzword alert: '{', '.join(buzzwords[:3])}' jaise words har 2nd fresher chipka raha hai."
+                if buzzwords
+                else "Generic title likhne se search algorithm mein rank nahi milegi.",
+                "Ek bhi metric ya real impact number nahi hai (e.g., users, latency, revenue, shipped apps)."
+                if not has_numbers
+                else "Numbers ache hain, par value proposition aur clear kar sakte ho.",
+                "Recruiter ko yeh nahi pata chal raha ki tum kis specific problem ko solve karte ho.",
+            ]
+        else:
+            verdict = (
+                "Reads like every other template on LinkedIn. Where is the proof of work? 🤖"
+                if score < 55
+                else "Solid foundation, but needs sharper metrics to stop a recruiter mid-scroll 🔥"
+            )
+            critiques = [
+                f"Overused fluff detected ({', '.join(buzzwords[:3])}) — recruiters skim right past these."
+                if buzzwords
+                else "Too generic to rank in recruiter keyword searches.",
+                "Zero quantified proof (users served, latency cut, or revenue impacted)."
+                if not has_numbers
+                else "Good signal, but your core specialty should lead the first 40 characters.",
+                "Missing a clear 'what I build + for whom' hook.",
+            ]
+
+        rewrites = [
+            f"{role} | Building scalable systems & shipping production apps (React, Python, AWS) | Cut API latency 40%+",
+            f"{role} | Turning messy problems into fast, reliable products | Open to high-impact engineering roles",
+        ]
+        ai_result = {
+            "score": score,
+            "verdict": verdict,
+            "critiques": critiques,
+            "rewrites": rewrites,
+        }
+
+    return JSONResponse(
+        content={
+            "ok": True,
+            "score": int(ai_result.get("score", 45)),
+            "verdict": ai_result.get("verdict", ""),
+            "critiques": ai_result.get("critiques", [])[:3],
+            "rewrites": ai_result.get("rewrites", [])[:2],
+        }
+    )
+
 
 
 

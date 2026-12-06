@@ -56,6 +56,9 @@ export default function ResumeUploader() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [showWaitlist, setShowWaitlist] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [persona, setPersona] = useState<
+    "default" | "faang_staff" | "yc_founder" | "desi_hr"
+  >("default");
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const activeError = errorMessage || uploadError;
@@ -83,6 +86,7 @@ export default function ResumeUploader() {
 
       const formData = new FormData();
       formData.append("file", file);
+      formData.append("persona", persona);
 
       try {
         setUploadStatus("analyzing");
@@ -130,7 +134,7 @@ export default function ResumeUploader() {
         setIsSubmitting(false);
       }
     },
-    [isProcessing, navigate, setResult, setUploadError, setUploadStatus],
+    [isProcessing, navigate, persona, setResult, setUploadError, setUploadStatus],
   );
 
   const handleDrop = useCallback(
@@ -162,6 +166,46 @@ export default function ResumeUploader() {
 
   return (
     <div className="w-full">
+      {/* Choose Your Judge Persona Selector */}
+      <div className="mb-3 text-left">
+        <div className="flex items-center justify-between mb-1.5">
+          <span className="font-mono text-[10px] sm:text-[11px] uppercase tracking-wider text-tan-dim font-bold">
+            ⚖️ {isHinglish ? "Apna Judge Chuno:" : "Choose Your Judge:"}
+          </span>
+          <span className="font-mono text-[10px] text-amber-400/90">
+            {persona === "faang_staff"
+              ? "Scale & Systems"
+              : persona === "yc_founder"
+                ? "Speed & Ownership"
+                : persona === "desi_hr"
+                  ? "Savage Hinglish"
+                  : "Balanced Brutal"}
+          </span>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+          {[
+            { id: "default", icon: "🔥", label: "Desk Grader" },
+            { id: "faang_staff", icon: "🏢", label: "FAANG Staff" },
+            { id: "yc_founder", icon: "🚀", label: "YC Founder" },
+            { id: "desi_hr", icon: "💀", label: "Desi HR" },
+          ].map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              onClick={() => setPersona(p.id as typeof persona)}
+              className={`px-2.5 py-2 rounded-sm font-mono text-[11px] font-semibold border transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                persona === p.id
+                  ? "bg-amber-500/20 border-amber-400 text-amber-300 shadow-sm"
+                  : "bg-[#F5EFE0]/[0.03] border-white/10 text-tan-dim hover:text-paper hover:border-white/25"
+              }`}
+            >
+              <span>{p.icon}</span>
+              <span className="truncate">{p.label}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
       {/* Empty Document Slot Dropzone */}
       <div
         role="button"

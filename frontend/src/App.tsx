@@ -8,6 +8,7 @@ import MatchPage from "@/pages/MatchPage";
 import ResultsPage from "@/pages/ResultsPage";
 import BattlePage from "@/pages/BattlePage";
 import WallPage from "@/pages/WallPage";
+import LinkedInRoastPage from "@/pages/LinkedInRoastPage";
 import PricingPage from "@/pages/PricingPage";
 import PrivacyPage from "@/pages/PrivacyPage";
 import TermsPage from "@/pages/TermsPage";
@@ -27,6 +28,7 @@ export default function App() {
         <Route path="/battle" element={<BattlePage />} />
         <Route path="/battle/:id" element={<BattlePage />} />
         <Route path="/wall" element={<WallPage />} />
+        <Route path="/linkedin-roast" element={<LinkedInRoastPage />} />
         <Route path="/pricing" element={<PricingPage />} />
         <Route path="/admin/checkout-test" element={<PricingPage />} />
         <Route path="/privacy" element={<PrivacyPage />} />

@@ -27,6 +27,7 @@ export interface RoastResult {
   strengths: string[];
   is_truncated: boolean;
   was_document_truncated?: boolean;
+  persona?: string;
   ats_compatibility?: {
     score?: number;
     label?: string;

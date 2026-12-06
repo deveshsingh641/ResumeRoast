@@ -469,6 +469,18 @@ export default function ResultsPage() {
 
           {/* Percentile Benchmark & Re-Roast Improvement Delta */}
           <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+            {result.persona && result.persona !== "default" && (
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-stamp/15 border border-stamp/40 text-[11px] font-mono text-paper">
+                <span>⚖️</span>
+                <span>
+                  {result.persona === "faang_staff"
+                    ? "Judged by FAANG Staff"
+                    : result.persona === "yc_founder"
+                      ? "Judged by YC Founder"
+                      : "Judged by Desi HR"}
+                </span>
+              </span>
+            )}
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.05] border border-white/10 text-[11px] font-mono text-amber-300">
               <span>🏆</span>
               <span>
@@ -1044,6 +1056,44 @@ export default function ResultsPage() {
                       ? "✓ Added to Wall!"
                       : "Post to Wall"}
                 </button>
+              </div>
+            </div>
+
+            {/* Always-visible 1-Click Friend Battle Challenge on Mobile */}
+            <div className="border border-amber-500/30 bg-amber-500/[0.06] rounded p-4 text-left mt-4">
+              <p className="font-display text-sm text-paper mb-1">
+                ⚔️{" "}
+                {isHinglish
+                  ? `Dost ko ${result.overall_score}/100 beat karne ka dare do`
+                  : `Challenge a Friend to Beat ${result.overall_score}/100`}
+              </p>
+              <p className="font-mono text-xs text-tan-dim mb-3">
+                {isHinglish
+                  ? "Direct Battle Arena link bhejo — dekhte hain kiska resume heavy hai."
+                  : "Send a 1-click Battle Arena dare link and see whose resume survives."}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={handleCopyChallenge}
+                  className="btn-primary !text-xs !py-1.5 !px-3 flex-1 justify-center"
+                >
+                  {challengeCopied
+                    ? "✓ Challenge Link Copied!"
+                    : "⚔️ Copy Battle Dare"}
+                </button>
+                <a
+                  href={`https://api.whatsapp.com/send?text=${encodeURIComponent(
+                    isHinglish
+                      ? `Mera Resume Roast score ${result.overall_score}/100 aaya 🔥 Himmat hai toh mera score beat karke dikha: ${challengeBattleUrl}`
+                      : `I scored ${result.overall_score}/100 on ResumeRoast 🔥 Think your resume is better? Beat my score: ${challengeBattleUrl}`,
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-ghost !text-xs !py-1.5 !px-3 text-emerald-400 border-emerald-500/30 hover:border-emerald-400"
+                >
+                  WhatsApp 📲
+                </a>
               </div>
             </div>
           </section>

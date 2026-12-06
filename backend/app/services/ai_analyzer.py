@@ -1930,7 +1930,23 @@ def _deduplicate_roasts(data: dict, language: str = HINGLISH_LANGUAGE) -> None:
 # Main Router
 # ---------------------------------------------------------------------------
 
-def analyze_resume(resume_text: str, language: str = DEFAULT_LANGUAGE) -> dict[str, Any]:
+PERSONA_INSTRUCTIONS = {
+    "faang_staff": (
+        "JUDGE PERSONA: You are a brutally honest FAANG Staff Software Engineer reviewing this candidate. "
+        "Obsess over system scale, P99 latency, measurable engineering metrics, architectural ownership, and zero tolerance for vague buzzwords."
+    ),
+    "yc_founder": (
+        "JUDGE PERSONA: You are a sharp Y Combinator Startup Founder reviewing this candidate. "
+        "Obsess over shipping speed, 0-to-1 ownership, revenue/user impact, scrappiness, and call out bloated corporate jargon immediately."
+    ),
+    "desi_hr": (
+        "JUDGE PERSONA: You are a savage, straight-talking Indian Tech Recruiter / Desi HR Manager. "
+        "Call out fake cloned projects, college-fest filler, copy-pasted objectives, and generic templates with razor-sharp wit."
+    ),
+}
+
+
+def analyze_resume(resume_text: str, language: str = DEFAULT_LANGUAGE, persona: str = "default") -> dict[str, Any]:
     """
     Analyzes resume using available provider with requested language persona (English or Hinglish):
     1. GEMINI_API_KEY (Google Gemini Free)
@@ -1954,6 +1970,9 @@ def analyze_resume(resume_text: str, language: str = DEFAULT_LANGUAGE) -> dict[s
 
     # Dynamic exclusion sampling from anti-repeat memory (Section 1.3)
     exclusion_block = anti_repeat_memory.build_exclusion_prompt(language=lang)
+    persona_key = (persona or "default").strip().lower()
+    if persona_key in PERSONA_INSTRUCTIONS:
+        exclusion_block = f"{PERSONA_INSTRUCTIONS[persona_key]}\n{exclusion_block}".strip()
 
     data: dict | None = None
 

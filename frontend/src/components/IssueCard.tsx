@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
+import axios from "axios";
 import { useTranslation } from "react-i18next";
 import { normalizeLang } from "@/i18n/detector";
 import { useAppStore, type Issue } from "@/store/useAppStore";
@@ -39,6 +40,15 @@ export function IssueCard({
   const [showFix, setShowFix] = useState(false);
   const [showWaitlist, setShowWaitlist] = useState(false);
   const [showRewriter, setShowRewriter] = useState(false);
+  const [showTryLive, setShowTryLive] = useState(false);
+  const [editedBullet, setEditedBullet] = useState(issue.quoted_text || "");
+  const [rescoring, setRescoring] = useState(false);
+  const [rescoreResult, setRescoreResult] = useState<{
+    before_score: number;
+    after_score: number;
+    delta: number;
+    feedback: string;
+  } | null>(null);
   const categoryColor = getCategoryColor(issue.category);
   const tagLabel = issue.badge_label?.trim() || getHinglishTag(issue.category);
 
@@ -54,30 +64,40 @@ export function IssueCard({
   useEffect(() => {
     if (alreadySeen || locked || isRevealed) return;
 
+    // Fallback safety timer so cards are always revealed even in fast-scroll or headless viewports
+    const fallbackTimer = setTimeout(() => {
+      setIsTyping(false);
+      setIsRevealed(true);
+    }, 850);
+
+    let revealTimer: ReturnType<typeof setTimeout> | null = null;
     const observer = new IntersectionObserver(
       (entries) => {
         const [entry] = entries;
         if (entry.isIntersecting) {
           setIsTyping(true);
-          const timer = setTimeout(() => {
+          revealTimer = setTimeout(() => {
             setIsTyping(false);
             setIsRevealed(true);
             try {
               sessionStorage.setItem(cacheKey, "true");
             } catch {}
-          }, 650);
+          }, 450);
           observer.disconnect();
-          return () => clearTimeout(timer);
         }
       },
-      { threshold: 0.15 },
+      { threshold: 0.05 },
     );
 
     if (cardRef.current) {
       observer.observe(cardRef.current);
     }
 
-    return () => observer.disconnect();
+    return () => {
+      clearTimeout(fallbackTimer);
+      if (revealTimer) clearTimeout(revealTimer);
+      observer.disconnect();
+    };
   }, [alreadySeen, locked, isRevealed, cacheKey]);
 
   return (
@@ -188,7 +208,7 @@ export function IssueCard({
         {/* Fix button & toggleable suggested rewrite */}
         {isRevealed && issue.fix && (
           <div>
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
               <button
                 type="button"
                 onClick={() => setShowFix((v) => !v)}
@@ -216,7 +236,81 @@ export function IssueCard({
                 <span>⚡</span>
                 <span>{isHinglish ? "AI Rewrite" : "AI Rewrite"}</span>
               </button>
+
+              <button
+                type="button"
+                onClick={() => setShowTryLive((v) => !v)}
+                className="font-mono text-[11px] text-emerald-400/90 hover:text-emerald-300 flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-400/10 border border-emerald-400/20 hover:border-emerald-400/40 transition-all focus:outline-none cursor-pointer"
+                title="Edit this bullet and test your new score live"
+              >
+                <span>🧪</span>
+                <span>{isHinglish ? "Try Fix Live" : "Try Fix Live"}</span>
+              </button>
             </div>
+
+            {showTryLive && (
+              <div className="mt-3 bg-black/40 border border-emerald-500/25 rounded-sm p-3 space-y-2.5">
+                <p className="font-mono text-[10px] uppercase tracking-wider text-emerald-400 font-bold">
+                  🧪{" "}
+                  {isHinglish
+                    ? "Apni Line Edit Karke Score Test Karo:"
+                    : "Edit Bullet & Re-Score Live:"}
+                </p>
+                <textarea
+                  rows={2}
+                  value={editedBullet}
+                  onChange={(e) => setEditedBullet(e.target.value)}
+                  className="w-full bg-black/60 border border-white/15 rounded px-2.5 py-1.5 text-xs font-mono text-paper focus:outline-none focus:border-emerald-400 resize-none"
+                />
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    disabled={rescoring || editedBullet.trim().length < 5}
+                    onClick={async () => {
+                      try {
+                        setRescoring(true);
+                        const { data } = await axios.post(
+                          "/api/roast/rescore-bullet",
+                          {
+                            original_bullet: issue.quoted_text || "",
+                            edited_bullet: editedBullet.trim(),
+                            language: isHinglish ? "hi-IN" : "en-US",
+                          },
+                        );
+                        if (data && data.ok) {
+                          setRescoreResult(data);
+                        }
+                      } catch {
+                        // ignore
+                      } finally {
+                        setRescoring(false);
+                      }
+                    }}
+                    className="px-3 py-1 rounded text-[11px] font-mono font-bold bg-emerald-500 hover:bg-emerald-400 text-black transition cursor-pointer disabled:opacity-50"
+                  >
+                    {rescoring ? "Scoring..." : "Re-score ⚡"}
+                  </button>
+
+                  {rescoreResult && (
+                    <span
+                      className={`font-mono text-xs font-bold ${
+                        rescoreResult.delta > 0
+                          ? "text-emerald-400"
+                          : "text-amber-300"
+                      }`}
+                    >
+                      {rescoreResult.before_score} → {rescoreResult.after_score}{" "}
+                      ({rescoreResult.delta >= 0 ? `+${rescoreResult.delta}` : rescoreResult.delta} pts)
+                    </span>
+                  )}
+                </div>
+                {rescoreResult && (
+                  <p className="font-mono text-[11px] text-tan leading-relaxed">
+                    {rescoreResult.feedback}
+                  </p>
+                )}
+              </div>
+            )}
 
             {showFix && (
               <div className="mt-2 bg-[#F5EFE0]/[0.04] border border-white/[0.08] rounded-sm p-3">
