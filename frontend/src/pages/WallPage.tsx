@@ -13,6 +13,7 @@ import { usePageTitle } from "@/utils/usePageTitle";
 
 interface WallEntry {
   id: string;
+  roast_id?: string | null;
   type: "shame" | "fame";
   score: number;
   band: ScoreBand;
@@ -20,6 +21,13 @@ interface WallEntry {
   top_roast_lines: string[];
   created_at: string;
 }
+
+const WALL_EMOJIS = [
+  { key: "laugh", symbol: "😂" },
+  { key: "fire", symbol: "🔥" },
+  { key: "skull", symbol: "💀" },
+  { key: "eyes", symbol: "👀" },
+] as const;
 
 export default function WallPage() {
   usePageTitle("Wall of Flame & Fame");
@@ -38,6 +46,42 @@ export default function WallPage() {
       return new Set();
     }
   });
+  const [wallReactions, setWallReactions] = useState<
+    Record<string, Record<string, number>>
+  >(() => {
+    try {
+      const saved = localStorage.getItem("resumeroast_wall_reactions");
+      return saved ? JSON.parse(saved) : {};
+    } catch {
+      return {};
+    }
+  });
+
+  const handleWallReact = async (entry: WallEntry, emojiKey: string) => {
+    const targetId = entry.roast_id || entry.id;
+    setWallReactions((prev) => {
+      const current = prev[entry.id] || {};
+      const updated = {
+        ...prev,
+        [entry.id]: {
+          ...current,
+          [emojiKey]: (current[emojiKey] || 0) + 1,
+        },
+      };
+      try {
+        localStorage.setItem(
+          "resumeroast_wall_reactions",
+          JSON.stringify(updated),
+        );
+      } catch {}
+      return updated;
+    });
+    try {
+      await axios.post(`/api/roast/${targetId}/react`, { emoji: emojiKey });
+    } catch {
+      // keep optimistic local count
+    }
+  };
 
   const fetchWall = async (
     type: "shame" | "fame",
@@ -485,6 +529,28 @@ export default function WallPage() {
                         </div>
                       ))}
                     </div>
+                  </div>
+
+                  {/* Interactive Emoji Reactions */}
+                  <div className="flex items-center gap-1.5 mb-3 flex-wrap">
+                    {WALL_EMOJIS.map((em) => {
+                      const count = wallReactions[entry.id]?.[em.key] || 0;
+                      return (
+                        <button
+                          key={em.key}
+                          type="button"
+                          onClick={() => handleWallReact(entry, em.key)}
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-mono border transition-all cursor-pointer active:scale-95 ${
+                            count > 0
+                              ? "bg-amber-500/15 border-amber-600/40 text-ink font-bold"
+                              : "bg-black/[0.04] border-black/10 text-ink/70 hover:bg-black/[0.08]"
+                          }`}
+                        >
+                          <span>{em.symbol}</span>
+                          {count > 0 && <span>{count}</span>}
+                        </button>
+                      );
+                    })}
                   </div>
 
                   {/* Bottom: Flag / Report with subtle hover appearance */}

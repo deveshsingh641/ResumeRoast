@@ -77,11 +77,15 @@ export default function FounderDashboardPage() {
   const [searchParams] = useSearchParams();
   const [adminKey, setAdminKey] = useState<string>(() => {
     return (
-      searchParams.get("key") || sessionStorage.getItem("rr_admin_key") || ""
+      searchParams.get("key") ||
+      sessionStorage.getItem("rr_admin_key") ||
+      localStorage.getItem("rr_admin_key") ||
+      ""
     );
   });
   const [inputKey, setInputKey] = useState("");
   const [authError, setAuthError] = useState("");
+  const [wakingServer, setWakingServer] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
 
   // Dashboard state
@@ -249,16 +253,29 @@ export default function FounderDashboardPage() {
   };
 
   // Validate admin key and load dashboard
-  const fetchDashboardData = async (keyToUse: string) => {
+  const fetchDashboardData = async (keyToUse: string, retryCount = 0) => {
     setLoading(true);
     setAuthError("");
+    if (retryCount > 0) {
+      setWakingServer(true);
+    }
+
+    const wakeTimer = setTimeout(() => {
+      setWakingServer(true);
+    }, 4500);
+
     try {
       const headers = { "X-Admin-Key": keyToUse };
 
-      // 1. Fetch metrics
+      // 1. Fetch metrics (primary auth gate, generous 45s timeout for Render cold start)
       const { data: metricsData } = await axios.get("/api/admin/metrics", {
         headers,
+        timeout: 45000,
       });
+
+      clearTimeout(wakeTimer);
+      setWakingServer(false);
+
       if (metricsData && metricsData.ok) {
         setMetrics(metricsData.summary);
         setTrafficHistory(metricsData.traffic_7d || []);
@@ -271,30 +288,7 @@ export default function FounderDashboardPage() {
           setRecentWaitlist(metricsData.recent_waitlist);
       }
 
-      // 2. Fetch paginated roasts
-      await loadRoasts(keyToUse, 0, roastsLimit, roastsSearch, roastsBand);
-      setRoastsOffset(0);
-
-      // 3. Fetch user suggestions
-      const { data: suggData } = await axios.get(
-        "/api/admin/suggestions?limit=100",
-        { headers },
-      );
-      if (suggData && suggData.ok) {
-        setSuggestions(suggData.suggestions || []);
-      }
-
-      // 4. Fetch path stats
-      try {
-        const { data: statsData } = await axios.get("/api/stats", { headers });
-        if (statsData && statsData.top_paths_today) {
-          setTopPaths(statsData.top_paths_today);
-        }
-      } catch {
-        // non-blocking
-      }
-
-      // Success: store strictly in temporary browser session
+      // Unlock dashboard immediately once primary auth & metrics succeed
       setIsAuthenticated(true);
       sessionStorage.setItem("rr_admin_key", keyToUse);
       localStorage.setItem("rr_admin_key", keyToUse);
@@ -308,26 +302,66 @@ export default function FounderDashboardPage() {
         );
       }
 
+      // 2. Fetch secondary panels in parallel (non-blocking so secondary errors never log out founder)
+      await Promise.allSettled([
+        loadRoasts(keyToUse, 0, roastsLimit, roastsSearch, roastsBand).then(
+          () => setRoastsOffset(0),
+        ),
+        axios
+          .get("/api/admin/suggestions?limit=100", { headers, timeout: 25000 })
+          .then(({ data: suggData }) => {
+            if (suggData && suggData.ok) {
+              setSuggestions(suggData.suggestions || []);
+            }
+          }),
+        axios
+          .get("/api/stats", { headers, timeout: 25000 })
+          .then(({ data: statsData }) => {
+            if (statsData && statsData.top_paths_today) {
+              setTopPaths(statsData.top_paths_today);
+            }
+          }),
+      ]);
+
       // Auto-sync Founder VIP Pro on device
       handleActivateFounderPro(keyToUse);
     } catch (err: any) {
-      console.warn("Founder auth check:", err.response?.status);
+      clearTimeout(wakeTimer);
+      const status = err.response?.status;
+      const isColdStartOrNetwork =
+        !status || status === 502 || status === 503 || status === 504;
+
+      if (isColdStartOrNetwork && retryCount < 1) {
+        setWakingServer(true);
+        try {
+          await axios.get("/health", { timeout: 45000 });
+        } catch {
+          // ignore health wake-up error and retry metrics
+        }
+        return fetchDashboardData(keyToUse, retryCount + 1);
+      }
+
+      setWakingServer(false);
+      console.warn("Founder auth check:", status);
       setIsAuthenticated(false);
       sessionStorage.removeItem("rr_admin_key");
+      localStorage.removeItem("rr_admin_key");
 
-      if (err.response?.status === 429) {
+      if (status === 429) {
         setAuthError(
           err.response?.data?.detail ||
             "Security Lockout: Too many failed founder authentication attempts. Try again in 15 minutes.",
         );
-      } else if (err.response?.status === 401) {
+      } else if (status === 401) {
         setAuthError("Invalid founder secret key. Access denied.");
       } else {
         setAuthError(
-          "Failed to connect to backend server. Please make sure backend is running.",
+          "Backend server is waking up or unreachable. Click Unlock again or open the direct Render desk below.",
         );
       }
     } finally {
+      clearTimeout(wakeTimer);
+      setWakingServer(false);
       setLoading(false);
     }
   };
@@ -354,6 +388,7 @@ export default function FounderDashboardPage() {
     setAdminKey("");
     setInputKey("");
     sessionStorage.removeItem("rr_admin_key");
+    localStorage.removeItem("rr_admin_key");
   };
 
   const handleOverrideSubmit = async (e: React.FormEvent) => {
@@ -452,11 +487,30 @@ export default function FounderDashboardPage() {
               disabled={loading}
               className="w-full py-2.5 rounded-lg bg-[#E8422D] hover:bg-[#D43723] text-white font-mono font-bold text-xs uppercase tracking-wider transition shadow-lg shadow-red-900/30 cursor-pointer disabled:opacity-50"
             >
-              {loading ? "Verifying..." : "Unlock Dashboard ⚡"}
+              {wakingServer
+                ? "Waking Render Server (~30s)..."
+                : loading
+                  ? "Verifying..."
+                  : "Unlock Dashboard ⚡"}
             </button>
           </form>
 
-          <div className="mt-6 pt-5 border-t border-white/[0.08] text-center">
+          {wakingServer && (
+            <div className="mt-3 p-2.5 rounded bg-amber-500/10 border border-amber-500/30 text-amber-300 text-[11px] font-mono text-center animate-pulse">
+              ⏳ Render free-tier server is waking up from sleep. Please wait a
+              few seconds...
+            </div>
+          )}
+
+          <div className="mt-6 pt-5 border-t border-white/[0.08] flex flex-col items-center gap-2.5 text-center">
+            <a
+              href="https://resumeroast-8bl9.onrender.com/stats"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[11px] font-mono text-amber-400/90 hover:text-amber-300 underline transition"
+            >
+              ↗ Open Direct Render Founder Desk
+            </a>
             <Link
               to="/"
               className="text-xs font-mono text-tan-dim hover:text-amber-400 transition"

@@ -703,16 +703,29 @@ export default function LandingPage() {
                   : "Auto-purged after 7 days"}
               </span>
             </p>
-            <a
-              href="#sample"
-              className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs text-amber-400/90 hover:text-amber-300 transition-colors mt-2 font-medium"
-            >
-              <span>
-                {isHinglish
-                  ? "Pehle live sample roast dekhna hai? Niche scroll karein ↓"
-                  : "Want to see what a brutal roast report looks like? Scroll down ↓"}
-              </span>
-            </a>
+            <div className="flex flex-wrap items-center justify-center gap-3 mt-2">
+              <Link
+                to="/roast/demo"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-sm bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-[11px] sm:text-xs font-mono font-bold text-amber-300 transition-colors"
+              >
+                <span>⚡</span>
+                <span>
+                  {isHinglish
+                    ? "1-Click Live Demo Roast Dekho"
+                    : "Try Instant Demo Roast (No Upload)"}
+                </span>
+              </Link>
+              <a
+                href="#sample"
+                className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs text-tan-dim hover:text-amber-300 transition-colors font-medium"
+              >
+                <span>
+                  {isHinglish
+                    ? "Ya niche sample report scroll karein ↓"
+                    : "Or scroll to sample report ↓"}
+                </span>
+              </a>
+            </div>
           </div>
         </div>
       </section>

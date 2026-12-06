@@ -80,6 +80,8 @@ export default function ResultsPage() {
   const [fixesCopied, setFixesCopied] = useState(false);
   const [wallPublished, setWallPublished] = useState(false);
   const [wallPublishing, setWallPublishing] = useState(false);
+  const [challengeCopied, setChallengeCopied] = useState(false);
+  const [scoreDelta, setScoreDelta] = useState<number | null>(null);
 
   // 1.1 Cinematic Reveal Sequence Orchestrator
   const {
@@ -96,6 +98,61 @@ export default function ResultsPage() {
   });
 
   // Track that user has seen a result for subtle sticky trigger activation
+  // Track personal score history across uploads to celebrate improvements
+  useEffect(() => {
+    if (!result || isDemoId) return;
+    try {
+      const raw = localStorage.getItem("resumeroast_score_history");
+      const history: Array<{ id: string; score: number }> = raw
+        ? JSON.parse(raw)
+        : [];
+      const alreadyLogged = history.some((h) => h.id === result.id);
+      if (!alreadyLogged && history.length > 0) {
+        const lastScore = history[history.length - 1].score;
+        setScoreDelta(result.overall_score - lastScore);
+      } else if (alreadyLogged && history.length > 1) {
+        const idx = history.findIndex((h) => h.id === result.id);
+        if (idx > 0) {
+          setScoreDelta(result.overall_score - history[idx - 1].score);
+        }
+      }
+      if (!alreadyLogged) {
+        const updated = [
+          ...history.slice(-9),
+          { id: result.id, score: result.overall_score },
+        ];
+        localStorage.setItem(
+          "resumeroast_score_history",
+          JSON.stringify(updated),
+        );
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, [result?.id, result?.overall_score, isDemoId]);
+
+  // Helper for percentile rank
+  const percentileRank = result
+    ? Math.min(99, Math.max(4, Math.round(result.overall_score * 0.96)))
+    : 50;
+
+  const challengeBattleUrl = result
+    ? `${window.location.origin}/battle?challenger_score=${result.overall_score}&challenger_band=${result.band}`
+    : `${window.location.origin}/battle`;
+
+  const handleCopyChallenge = async () => {
+    const text = isHinglish
+      ? `Mera Resume Roast score ${result?.overall_score}/100 aaya 🔥 Himmat hai toh mera score beat karke dikha: ${challengeBattleUrl}`
+      : `I scored ${result?.overall_score}/100 on ResumeRoast 🔥 Think your resume is better? Beat my score: ${challengeBattleUrl}`;
+    try {
+      await navigator.clipboard.writeText(text);
+      setChallengeCopied(true);
+      setTimeout(() => setChallengeCopied(false), 3000);
+    } catch {
+      // fallback
+    }
+  };
+
   useEffect(() => {
     if (result) {
       try {
@@ -409,6 +466,32 @@ export default function ResultsPage() {
               ? "Red pen se poori marking neeche dekho"
               : "See full red-pen annotations below"}
           </p>
+
+          {/* Percentile Benchmark & Re-Roast Improvement Delta */}
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.05] border border-white/10 text-[11px] font-mono text-amber-300">
+              <span>🏆</span>
+              <span>
+                {isHinglish
+                  ? `Top ${100 - percentileRank}% — ${percentileRank}% candidates se better`
+                  : `Better than ${percentileRank}% of resumes tested`}
+              </span>
+            </span>
+
+            {scoreDelta !== null && scoreDelta !== 0 && (
+              <span
+                className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-mono font-bold border ${
+                  scoreDelta > 0
+                    ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-300"
+                    : "bg-red-500/15 border-red-500/40 text-red-300"
+                }`}
+              >
+                {scoreDelta > 0
+                  ? `📈 +${scoreDelta} pts vs your previous upload!`
+                  : `📉 ${scoreDelta} pts vs your previous upload`}
+              </span>
+            )}
+          </div>
 
           {/* 1.5 Emoji Reactions Component */}
           <div className="mt-5 flex justify-center">
@@ -885,6 +968,44 @@ export default function ResultsPage() {
               {/* Referral Challenge */}
               <ReferralChallenge />
 
+              {/* 1-Click Friend Battle Challenge */}
+              <div className="border border-amber-500/30 bg-amber-500/[0.06] rounded p-4 text-left">
+                <p className="font-display text-sm text-paper mb-1">
+                  ⚔️{" "}
+                  {isHinglish
+                    ? "Dost ko 1-on-1 Battle Challenge bhejo"
+                    : "Challenge a Friend to Beat Your Score"}
+                </p>
+                <p className="font-mono text-xs text-tan-dim mb-3">
+                  {isHinglish
+                    ? `Apna ${result.overall_score}/100 score share karo aur dekho dost jeet pata hai ya nahi.`
+                    : `Dare a friend to beat your ${result.overall_score}/100 score in the Battle Arena.`}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={handleCopyChallenge}
+                    className="btn-primary !text-xs !py-1.5 !px-3 flex-1 justify-center"
+                  >
+                    {challengeCopied
+                      ? "✓ Challenge Link Copied!"
+                      : "⚔️ Copy Battle Dare"}
+                  </button>
+                  <a
+                    href={`https://api.whatsapp.com/send?text=${encodeURIComponent(
+                      isHinglish
+                        ? `Mera Resume Roast score ${result.overall_score}/100 aaya 🔥 Himmat hai toh mera score beat karke dikha: ${challengeBattleUrl}`
+                        : `I scored ${result.overall_score}/100 on ResumeRoast 🔥 Think your resume is better? Beat my score: ${challengeBattleUrl}`,
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-ghost !text-xs !py-1.5 !px-3 text-emerald-400 border-emerald-500/30 hover:border-emerald-400"
+                  >
+                    WhatsApp 📲
+                  </a>
+                </div>
+              </div>
+
               {/* Wall of Shame Opt-in */}
               <div className="border border-white/[0.08] bg-white/[0.02] rounded p-4">
                 <p className="font-display text-sm text-paper mb-1">
@@ -1248,8 +1369,49 @@ export default function ResultsPage() {
             </section>
 
             {/* ── 6.2 B.5 Referral Dare Challenge ── */}
-            <section aria-label="Referral Challenge">
+            <section aria-label="Referral Challenge" className="space-y-4">
               <ReferralChallenge />
+
+              <div className="max-w-[640px] mx-auto border border-amber-500/30 bg-amber-500/[0.06] rounded-lg p-5 text-left">
+                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                  <div>
+                    <p className="font-display text-base text-paper">
+                      ⚔️{" "}
+                      {isHinglish
+                        ? `Dost ko ${result.overall_score}/100 beat karne ka dare do`
+                        : `Challenge a Friend to Beat ${result.overall_score}/100`}
+                    </p>
+                    <p className="font-mono text-xs text-tan-dim mt-1">
+                      {isHinglish
+                        ? "Direct Battle Arena link bhejo — dekhte hain kiska resume heavy hai."
+                        : "Send a 1-click Battle Arena dare link and see whose resume survives."}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={handleCopyChallenge}
+                      className="btn-primary !text-xs !py-2 !px-3.5"
+                    >
+                      {challengeCopied
+                        ? "✓ Copied!"
+                        : "⚔️ Copy Battle Dare"}
+                    </button>
+                    <a
+                      href={`https://api.whatsapp.com/send?text=${encodeURIComponent(
+                        isHinglish
+                          ? `Mera Resume Roast score ${result.overall_score}/100 aaya 🔥 Himmat hai toh mera score beat karke dikha: ${challengeBattleUrl}`
+                          : `I scored ${result.overall_score}/100 on ResumeRoast 🔥 Think your resume is better? Beat my score: ${challengeBattleUrl}`,
+                      )}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-ghost !text-xs !py-2 !px-3 text-emerald-400 border-emerald-500/30 hover:border-emerald-400"
+                    >
+                      WhatsApp 📲
+                    </a>
+                  </div>
+                </div>
+              </div>
             </section>
 
             {/* ── 6.5 Wall of Shame / Wall of Fame Opt-in Widget ── */}

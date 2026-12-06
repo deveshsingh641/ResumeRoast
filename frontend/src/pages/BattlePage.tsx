@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useParams, Link, useNavigate } from "react-router-dom";
+import { useParams, Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { normalizeLang } from "@/i18n/detector";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
@@ -15,6 +15,8 @@ import { usePageTitle } from "@/utils/usePageTitle";
 export default function BattlePage() {
   usePageTitle("1-on-1 Resume Battle Arena");
   const { id } = useParams<{ id: string }>();
+  const [searchParams] = useSearchParams();
+  const challengerScore = searchParams.get("challenger_score");
   const navigate = useNavigate();
   const { i18n } = useTranslation();
   const isHinglish = normalizeLang(i18n.language) === "hi-IN";
@@ -165,6 +167,35 @@ export default function BattlePage() {
               : "Drop two resumes on the desk. The AI referee crowns the winner and roasts both."}
           </p>
         </div>
+
+        {/* Incoming Challenger Banner */}
+        {challengerScore && !battleData && (
+          <div className="max-w-[780px] mx-auto bg-gradient-to-r from-[#E8422D]/20 via-amber-500/15 to-[#E8422D]/20 border border-amber-400/40 rounded-lg p-5 text-left flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-lg">
+            <div>
+              <div className="font-mono text-[11px] font-bold uppercase tracking-wider text-amber-300 mb-1">
+                ⚔️ INCOMING BATTLE CHALLENGE
+              </div>
+              <p className="font-display text-base sm:text-lg text-paper">
+                {isHinglish
+                  ? `Tumhare dost ne ${challengerScore}/100 score kiya hai aur tumhe dare diya hai!`
+                  : `Your friend scored ${challengerScore}/100 and dared you to beat them!`}
+              </p>
+              <p className="font-mono text-xs text-tan-dim mt-1">
+                {isHinglish
+                  ? "Apna resume roast karwao ya dono resumes niche daal ke direct dangal karo."
+                  : "Get your own resume roasted or drop both resumes below to settle it."}
+              </p>
+            </div>
+            <Link
+              to="/roast"
+              className="btn-primary !text-xs !py-2.5 !px-4 shrink-0 font-bold"
+            >
+              {isHinglish
+                ? `Beat ${challengerScore}/100 Now →`
+                : `Beat ${challengerScore}/100 →`}
+            </Link>
+          </div>
+        )}
 
         {/* Upload Slots (if no battle data yet) */}
         {!battleData && (
