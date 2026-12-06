@@ -448,7 +448,13 @@ export default function MatchPage() {
                       <div className="flex items-center gap-2">
                         <button
                           type="button"
-                          onClick={() => setUseExistingRoast(true)}
+                          onClick={() => {
+                            setUseExistingRoast(true);
+                            setResumeFile(null);
+                            if (fileInputRef.current) {
+                              fileInputRef.current.value = "";
+                            }
+                          }}
                           className={`font-mono text-[11px] px-2.5 py-1 rounded-sm border transition-all ${
                             useExistingRoast
                               ? "bg-stamp text-paper border-stamp font-bold"

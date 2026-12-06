@@ -209,7 +209,7 @@ export default function WallPage() {
 
   useEffect(() => {
     fetchWall(activeTab, sortBy);
-  }, [activeTab, sortBy]);
+  }, [activeTab, sortBy, isHinglish]);
 
   const handleFlag = async (id: string) => {
     if (flaggedIds.has(id)) return;

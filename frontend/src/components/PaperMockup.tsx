@@ -33,13 +33,13 @@ export default function PaperMockup({
   companyLine,
   bullet1Text = "Leveraged cross-functional synergies to drive high-impact outcomes across 12 product teams.",
   bullet1Annotated = "Leveraged cross-functional synergies to drive high-impact outcomes",
-  bullet1Tag = "BUZZWORD KA OVERDOSE",
+  bullet1Tag,
   bullet2Text = "Responsible for backend system development and general database optimization.",
   bullet2Annotated = "Responsible for backend system development",
-  bullet2Tag = "NUMBER GHAYAB HAI",
+  bullet2Tag,
   bullet3Text = "Assisted in regular agile ceremonies and references available upon request.",
   bullet3Annotated = "references available upon request",
-  bullet3Tag = "YE KYUN LIKHA BHAI",
+  bullet3Tag,
   issues,
   rotation = -2,
   animate = true,
@@ -49,20 +49,27 @@ export default function PaperMockup({
 }: PaperMockupProps) {
   const { i18n } = useTranslation();
   const isHinglish = normalizeLang(i18n.language) === "hi-IN";
+  const formatFallbackTag = (catOrTag: string | undefined, enDefault: string) => {
+    if (catOrTag && catOrTag.trim()) {
+      return isHinglish ? getHinglishTag(catOrTag) : catOrTag.toUpperCase().replace(/-/g, " ");
+    }
+    return isHinglish ? getHinglishTag(enDefault) : enDefault.toUpperCase().replace(/-/g, " ");
+  };
+
   // If custom issues passed from real resume, populate bullets from issues
   let finalBullet1Text = bullet1Text;
   let finalBullet1Annotated = bullet1Annotated;
-  let finalBullet1Tag = getHinglishTag(bullet1Tag);
+  let finalBullet1Tag = bullet1Tag || (isHinglish ? "BUZZWORD KA OVERDOSE" : "BUZZWORD OVERLOAD");
   let cat1 = "buzzword";
 
   let finalBullet2Text = bullet2Text;
   let finalBullet2Annotated = bullet2Annotated;
-  let finalBullet2Tag = getHinglishTag(bullet2Tag);
+  let finalBullet2Tag = bullet2Tag || (isHinglish ? "NUMBER GHAYAB HAI" : "NUMBERS MISSING");
   let cat2 = "no-metrics";
 
   let finalBullet3Text = bullet3Text;
   let finalBullet3Annotated = bullet3Annotated;
-  let finalBullet3Tag = getHinglishTag(bullet3Tag);
+  let finalBullet3Tag = bullet3Tag || (isHinglish ? "YE KYUN LIKHA BHAI" : "SPACE WASTED");
   let cat3 = "formatting";
 
   if (issues && issues.length > 0) {
@@ -70,21 +77,21 @@ export default function PaperMockup({
       finalBullet1Text = issues[0].quoted_text;
       finalBullet1Annotated = issues[0].quoted_text;
       finalBullet1Tag =
-        issues[0].badge_label?.trim() || getHinglishTag(issues[0].category);
+        issues[0].badge_label?.trim() || formatFallbackTag(issues[0].category, "buzzword");
       cat1 = issues[0].category;
     }
     if (issues[1]) {
       finalBullet2Text = issues[1].quoted_text;
       finalBullet2Annotated = issues[1].quoted_text;
       finalBullet2Tag =
-        issues[1].badge_label?.trim() || getHinglishTag(issues[1].category);
+        issues[1].badge_label?.trim() || formatFallbackTag(issues[1].category, "no-metrics");
       cat2 = issues[1].category;
     }
     if (issues[2]) {
       finalBullet3Text = issues[2].quoted_text;
       finalBullet3Annotated = issues[2].quoted_text;
       finalBullet3Tag =
-        issues[2].badge_label?.trim() || getHinglishTag(issues[2].category);
+        issues[2].badge_label?.trim() || formatFallbackTag(issues[2].category, "formatting");
       cat3 = issues[2].category;
     }
   }
@@ -468,15 +475,21 @@ export default function PaperMockup({
             <div className="flex items-center gap-3 font-mono text-[10px]">
               <div className="flex items-center gap-1">
                 <span className="w-2.5 h-2.5 rounded-xs bg-[#7FA65C] inline-block" />
-                <span className="text-ink/80">Damdaar (Safe)</span>
+                <span className="text-ink/80">
+                  {isHinglish ? "Damdaar (Safe)" : "Strong (Safe)"}
+                </span>
               </div>
               <div className="flex items-center gap-1">
                 <span className="w-2.5 h-2.5 rounded-xs bg-[#FFB93C] inline-block" />
-                <span className="text-ink/80">Thik-Thak (Mid)</span>
+                <span className="text-ink/80">
+                  {isHinglish ? "Thik-Thak (Mid)" : "Average (Mid)"}
+                </span>
               </div>
               <div className="flex items-center gap-1">
                 <span className="w-2.5 h-2.5 rounded-xs bg-[#E8422D] inline-block" />
-                <span className="text-ink/80">Kamzor (Flaw)</span>
+                <span className="text-ink/80">
+                  {isHinglish ? "Kamzor (Flaw)" : "Weak (Flaw)"}
+                </span>
               </div>
             </div>
           </div>

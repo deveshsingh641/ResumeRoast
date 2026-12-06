@@ -480,6 +480,18 @@ async def get_certificate_info(roast_id: str, request: Request) -> JSONResponse:
         row = database.get_roast(roast_id)
         if row is None:
             raise HTTPException(status_code=404, detail="Roast not found or expired.")
+        import json as _json
+        row = dict(row)
+        if isinstance(row.get("issues"), str):
+            try:
+                row["issues"] = _json.loads(row["issues"])
+            except Exception:
+                row["issues"] = []
+        if isinstance(row.get("strengths"), str):
+            try:
+                row["strengths"] = _json.loads(row["strengths"])
+            except Exception:
+                row["strengths"] = []
 
     score = row["overall_score"]
     band = row["band"]
@@ -516,6 +528,18 @@ async def download_certificate(roast_id: str, request: Request) -> FileResponse:
         row = database.get_roast(roast_id)
         if row is None:
             raise HTTPException(status_code=404, detail="Roast not found or expired.")
+        import json as _json
+        row = dict(row)
+        if isinstance(row.get("issues"), str):
+            try:
+                row["issues"] = _json.loads(row["issues"])
+            except Exception:
+                row["issues"] = []
+        if isinstance(row.get("strengths"), str):
+            try:
+                row["strengths"] = _json.loads(row["strengths"])
+            except Exception:
+                row["strengths"] = []
 
     pdf_path = generate_certificate_pdf(
         roast_id=roast_id,
@@ -548,6 +572,18 @@ async def get_carousel_info(roast_id: str, request: Request) -> JSONResponse:
         row = database.get_roast(roast_id)
         if row is None:
             raise HTTPException(status_code=404, detail="Roast not found or expired.")
+        import json as _json
+        row = dict(row)
+        if isinstance(row.get("issues"), str):
+            try:
+                row["issues"] = _json.loads(row["issues"])
+            except Exception:
+                row["issues"] = []
+        if isinstance(row.get("strengths"), str):
+            try:
+                row["strengths"] = _json.loads(row["strengths"])
+            except Exception:
+                row["strengths"] = []
 
     return JSONResponse(
         content={
@@ -569,6 +605,18 @@ async def download_carousel(roast_id: str, request: Request) -> FileResponse:
         row = database.get_roast(roast_id)
         if row is None:
             raise HTTPException(status_code=404, detail="Roast not found or expired.")
+        import json as _json
+        row = dict(row)
+        if isinstance(row.get("issues"), str):
+            try:
+                row["issues"] = _json.loads(row["issues"])
+            except Exception:
+                row["issues"] = []
+        if isinstance(row.get("strengths"), str):
+            try:
+                row["strengths"] = _json.loads(row["strengths"])
+            except Exception:
+                row["strengths"] = []
 
     pdf_path = generate_linkedin_carousel_pdf(
         roast_id=roast_id,
@@ -676,6 +724,13 @@ async def roast_comeback(roast_id: str, payload: ComebackRequest, request: Reque
             raise HTTPException(status_code=404, detail="Roast not found or expired.")
         lang = language_from_request(request)
         roast = SAMPLE_ROAST_RESPONSE if lang == "hi-IN" else ENGLISH_SAMPLE_ROAST_RESPONSE
+    elif isinstance(roast.get("issues"), str):
+        import json as _json
+        roast = dict(roast)
+        try:
+            roast["issues"] = _json.loads(roast["issues"])
+        except Exception:
+            roast["issues"] = []
 
     lang = language_from_request(request)
     reply = ai_analyzer.generate_roast_comeback(
@@ -699,6 +754,13 @@ async def get_interview_prep(roast_id: str, request: Request) -> JSONResponse:
             roast = SAMPLE_ROAST_RESPONSE if lang == "hi-IN" else ENGLISH_SAMPLE_ROAST_RESPONSE
         else:
             raise HTTPException(status_code=404, detail="Roast not found or expired.")
+    elif isinstance(roast.get("issues"), str):
+        import json as _json
+        roast = dict(roast)
+        try:
+            roast["issues"] = _json.loads(roast["issues"])
+        except Exception:
+            roast["issues"] = []
 
     prep_data = await interview_griller.generate_interview_prep(
         roast_data=roast,
@@ -858,6 +920,7 @@ async def roast_linkedin_bio(payload: LinkedInRoastRequest, request: Request) ->
                     raw = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
                     parsed = _json.loads(raw)
                     if isinstance(parsed, dict) and "score" in parsed and "rewrites" in parsed:
+                        parsed["score"] = int(max(1, min(100, int(parsed["score"]))))
                         ai_result = parsed
         except Exception as e:
             logger.warning(f"LinkedIn roast AI fallback triggered: {e}")

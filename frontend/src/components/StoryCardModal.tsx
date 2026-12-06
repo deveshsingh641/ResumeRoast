@@ -133,22 +133,25 @@ export default function StoryCardModal({
     try {
       const canvas = await generateCanvas();
       if (canvas && window.ClipboardItem && navigator.clipboard) {
-        canvas.toBlob(async (blob) => {
-          if (blob) {
+        const blob = await new Promise<Blob | null>((resolve) =>
+          canvas.toBlob(resolve, "image/png"),
+        );
+        if (blob) {
+          try {
+            await navigator.clipboard.write([
+              new ClipboardItem({ "image/png": blob }),
+            ]);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 3000);
+          } catch {
             try {
-              await navigator.clipboard.write([
-                new ClipboardItem({ "image/png": blob }),
-              ]);
-              setCopied(true);
-              setTimeout(() => setCopied(false), 3000);
-            } catch {
               const text = `Score: ${result.overall_score}/100 | "${result.one_line_verdict}" | resumeroast.app`;
               await navigator.clipboard.writeText(text);
               setCopied(true);
               setTimeout(() => setCopied(false), 3000);
-            }
+            } catch {}
           }
-        });
+        }
       }
     } finally {
       setIsDownloading(false);
@@ -166,7 +169,9 @@ export default function StoryCardModal({
               <span>Story Card (9:16)</span>
             </h3>
             <p className="font-mono text-xs text-tan-dim">
-              Instagram & WhatsApp Story ke liye ready card
+              {isHinglish
+                ? "Instagram & WhatsApp Story ke liye ready card"
+                : "Ready-to-post card for Instagram & WhatsApp Stories"}
             </p>
           </div>
           <button
@@ -485,7 +490,9 @@ export default function StoryCardModal({
                   marginTop: 6,
                 }}
               >
-                Apna resume bacha le before HR rejects it 💀
+                {isHinglish
+                  ? "Apna resume bacha le before HR rejects it 💀"
+                  : "Save your resume before HR rejects it 💀"}
               </div>
             </div>
 

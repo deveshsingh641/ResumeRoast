@@ -80,6 +80,7 @@ export default function ResultsPage() {
   const [fixesCopied, setFixesCopied] = useState(false);
   const [wallPublished, setWallPublished] = useState(false);
   const [wallPublishing, setWallPublishing] = useState(false);
+  const [wallError, setWallError] = useState<string | null>(null);
   const [challengeCopied, setChallengeCopied] = useState(false);
   const [scoreDelta, setScoreDelta] = useState<number | null>(null);
 
@@ -275,9 +276,11 @@ export default function ResultsPage() {
 
     if (storeResult?.id === id) {
       setLocalResult(storeResult);
+      setLoading(false);
       return;
     }
 
+    setLocalResult(null);
     // Fetch from backend API
     const fetchResult = async () => {
       try {
@@ -327,7 +330,7 @@ export default function ResultsPage() {
     };
 
     fetchResult();
-  }, [id, lang, storeResult, setResult, isHinglish]);
+  }, [id, lang, isDemoId, storeResult, setResult]);
 
   const handleRetry = () => {
     if (id) {
@@ -727,8 +730,8 @@ export default function ResultsPage() {
               <div>
                 <p className="font-display text-lg sm:text-xl text-paper mb-1">
                   {isHinglish
-                    ? `${(result.total_issues ?? result.issues.length) - result.issues.length} aur galtiyaan desk ke neeche chhipi hain.`
-                    : `${(result.total_issues ?? result.issues.length) - result.issues.length} more critical flaws hidden below the desk.`}
+                    ? `${(result.total_issues ?? (result.issues?.length ?? 0)) - (result.issues?.length ?? 0)} aur galtiyaan desk ke neeche chhipi hain.`
+                    : `${(result.total_issues ?? (result.issues?.length ?? 0)) - (result.issues?.length ?? 0)} more critical flaws hidden below the desk.`}
                 </p>
                 <p className="font-mono text-xs text-tan leading-relaxed">
                   {isHinglish
@@ -1038,12 +1041,17 @@ export default function ResultsPage() {
                     if (wallPublished || wallPublishing) return;
                     try {
                       setWallPublishing(true);
+                      setWallError(null);
                       await axios.post("/api/wall/publish", {
                         roast_id: result.id,
                       });
                       setWallPublished(true);
                     } catch {
-                      setWallPublished(true);
+                      setWallError(
+                        isHinglish
+                          ? "Wall pe post karne mein dikkat aayi. Dobara try karein."
+                          : "Could not publish to Wall right now. Please try again.",
+                      );
                     } finally {
                       setWallPublishing(false);
                     }
@@ -1492,13 +1500,18 @@ export default function ResultsPage() {
                     if (wallPublished || wallPublishing) return;
                     try {
                       setWallPublishing(true);
+                      setWallError(null);
                       await axios.post("/api/wall/publish", {
                         roast_id: result.id,
                       });
                       setWallPublished(true);
                     } catch (err) {
                       console.error("Failed to post to wall:", err);
-                      setWallPublished(true);
+                      setWallError(
+                        isHinglish
+                          ? "Wall pe post karne mein dikkat aayi. Dobara try karein."
+                          : "Could not publish to Wall right now. Please try again.",
+                      );
                     } finally {
                       setWallPublishing(false);
                     }

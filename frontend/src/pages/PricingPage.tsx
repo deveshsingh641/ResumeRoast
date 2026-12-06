@@ -106,7 +106,7 @@ export default function PricingPage() {
     // Ingest direct Pro activation token (?pro_token=... or ?token=...)
     const proTokenParam =
       searchParams.get("pro_token") || searchParams.get("token");
-    if (proTokenParam && proTokenParam.trim()) {
+    if (proTokenParam && proTokenParam.trim() && !usage?.is_pro) {
       const cleanToken = proTokenParam.trim();
       localStorage.setItem("resumeroast_pro_token", cleanToken);
       sessionStorage.setItem("resumeroast_pro_token", cleanToken);
@@ -631,7 +631,7 @@ export default function PricingPage() {
         razorpay_payment_id: simPaymentId,
         razorpay_signature: simSignature,
       },
-      email,
+      email.trim().toLowerCase(),
       simulatedOrder.plan,
     );
   };
@@ -1333,8 +1333,12 @@ export default function PricingPage() {
                         <span className="flex items-center gap-2">
                           <span className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                           {loadingStage === "waiting"
-                            ? "Checkout load hone mein thoda extra time lag raha hai. Please wait…"
-                            : "Payment secure checkout khul raha hai…"}
+                            ? isHinglish
+                              ? "Checkout load hone mein thoda extra time lag raha hai. Please wait…"
+                              : "Checkout is taking a little extra time to load. Please wait…"
+                            : isHinglish
+                              ? "Payment secure checkout khul raha hai…"
+                              : "Opening secure payment checkout…"}
                         </span>
                       ) : checkoutStatus === "verifying" ? (
                         <span className="flex items-center gap-2">

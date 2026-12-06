@@ -78,7 +78,8 @@ def generate_linkedin_carousel_pdf(
     size = 600.0  # 600x600 square slide
     c = canvas.Canvas(str(pdf_path), pagesize=(size, size))
 
-    score = int(roast_data.get("score") or 45)
+    raw_score = roast_data.get("overall_score") if roast_data.get("overall_score") is not None else roast_data.get("score", 45)
+    score = int(raw_score)
     band = str(roast_data.get("band") or "MID").upper()
     verdict = _sanitize(str(roast_data.get("one_line_verdict") or "Your resume needs urgent CPR."))
     issues: List[Dict[str, Any]] = roast_data.get("issues") or []

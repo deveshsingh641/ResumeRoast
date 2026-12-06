@@ -1157,8 +1157,8 @@ export default function FounderDashboardPage() {
           >
             <option value="all">All Score Bands</option>
             <option value="weak">Critical / Weak (≤ 40)</option>
-            <option value="average">Needs Polish (41 - 70)</option>
-            <option value="good">Interview Ready (71+)</option>
+            <option value="mid">Needs Polish (41 - 70)</option>
+            <option value="strong">Interview Ready (71+)</option>
           </select>
 
           {/* Page Size Selector */}

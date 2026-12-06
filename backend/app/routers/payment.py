@@ -586,11 +586,11 @@ async def razorpay_webhook(
     rzp = get_razorpay_config()
 
     # Webhook signature verification
-    if rzp["mode"] == "live" and not rzp["webhook_secret"]:
-        logger.error("RAZORPAY_WEBHOOK_SECRET is not configured in live mode. Rejecting unauthenticated webhook.")
+    if rzp["is_configured"] and not rzp["webhook_secret"]:
+        logger.error("RAZORPAY_WEBHOOK_SECRET is not configured. Rejecting unauthenticated webhook.")
         raise HTTPException(
             status_code=500,
-            detail="RAZORPAY_WEBHOOK_SECRET is not configured on the server for live mode.",
+            detail="RAZORPAY_WEBHOOK_SECRET is not configured on the server.",
         )
 
     if rzp["webhook_secret"]:
@@ -618,9 +618,11 @@ async def razorpay_webhook(
 
     if event in ("order.paid", "payment.captured"):
         payload_entity = data.get("payload", {}).get("payment", {}).get("entity", {})
+        notes_raw = payload_entity.get("notes")
+        notes_dict = notes_raw if isinstance(notes_raw, dict) else {}
         email = (
             payload_entity.get("email")
-            or payload_entity.get("notes", {}).get("email")
+            or notes_dict.get("email")
         )
         payment_id = payload_entity.get("id")
 
@@ -872,7 +874,9 @@ async def stripe_webhook(
     event_data = event["data"]["object"]
 
     if event_type in ("checkout.session.completed", "payment_intent.succeeded"):
-        email = event_data.get("customer_email") or event_data.get("customer_details", {}).get("email")
+        cust_details = event_data.get("customer_details")
+        cust_dict = cust_details if isinstance(cust_details, dict) else {}
+        email = event_data.get("customer_email") or cust_dict.get("email")
         customer_id = event_data.get("customer")
         if email:
             clean_email = email.strip().lower()

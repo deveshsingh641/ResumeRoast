@@ -316,15 +316,18 @@ LANGUAGE PREFERENCE: {language}
                         from app.services.ai_analyzer import _extract_json
                         parsed = _extract_json(raw_text)
                         match_score = int(max(0, min(100, parsed.get("match_score", 50))))
-                        return JDMatchResult(
-                            match_score=match_score,
-                            match_verdict=str(parsed.get("match_verdict", "Evaluated against job description.")),
-                            missing_keywords=list(parsed.get("missing_keywords", [])),
-                            matching_strengths=list(parsed.get("matching_strengths", [])),
-                            tailoring_recommendations=list(parsed.get("tailoring_recommendations", [])),
-                            role_alignment=dict(parsed.get("role_alignment", {})),
-                            source="ai",
+                        ats_status = parsed.get("ats_status") or (
+                            "STRONG MATCH" if match_score >= 75 else "MODERATE MATCH" if match_score >= 45 else "WEAK MATCH"
                         )
+                        return {
+                            "match_score": match_score,
+                            "ats_status": str(ats_status),
+                            "verdict": str(parsed.get("verdict") or parsed.get("match_verdict") or "Evaluated against job description."),
+                            "matched_skills": list(parsed.get("matched_skills") or parsed.get("matching_strengths") or []),
+                            "missing_keywords": list(parsed.get("missing_keywords", [])),
+                            "irrelevant_clutter": list(parsed.get("irrelevant_clutter", [])),
+                            "tailored_bullet_rewrites": list(parsed.get("tailored_bullet_rewrites") or parsed.get("tailoring_recommendations") or []),
+                        }
             except Exception as e:
                 logger.debug(f"Groq JD match error with {g_model}: {e}")
 

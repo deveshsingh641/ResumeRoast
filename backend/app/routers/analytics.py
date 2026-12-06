@@ -190,9 +190,10 @@ def _render_dashboard_html(request: Request) -> str:
     # Top Visited Pages Today
     paths_rows = ""
     for p in stats.get("top_paths_today", []):
+        safe_path = html.escape(str(p.get("path") or ""))
         paths_rows += f"""
         <div class="flex justify-between items-center py-2 px-3 border-b border-white/[0.04]">
-            <span class="font-mono text-xs text-stone-300 truncate max-w-[260px]">{p.get('path')}</span>
+            <span class="font-mono text-xs text-stone-300 truncate max-w-[260px]">{safe_path}</span>
             <span class="font-mono text-xs text-amber-400 font-bold">{p.get('views'):,} views</span>
         </div>
         """

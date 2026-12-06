@@ -59,6 +59,9 @@ export default function InterviewHotSeatModal({
       return;
     }
 
+    setActiveTab(0);
+    setShowAnswer(false);
+
     const fetchPrep = async () => {
       try {
         setLoading(true);
@@ -154,6 +157,11 @@ export default function InterviewHotSeatModal({
     };
 
     fetchPrep();
+    return () => {
+      if (typeof window !== "undefined" && window.speechSynthesis) {
+        window.speechSynthesis.cancel();
+      }
+    };
   }, [isOpen, roastId, isHinglish]);
 
   // Speech synthesis for realistic interviewer voice

@@ -8,6 +8,7 @@ import hashlib
 import json
 import logging
 import os
+import threading
 import time
 import uuid
 from datetime import date, datetime, timedelta, timezone
@@ -51,24 +52,27 @@ _suggestions_memory: list[dict] = []  # suggestions in-memory store
 
 # Connection pool for high-concurrency traffic bursts
 _connection_pool: Optional[pool.ThreadedConnectionPool] = None
+_pool_lock = threading.Lock()
 
 
 def _get_connection_pool() -> Optional[pool.ThreadedConnectionPool]:
     """Lazy initialize thread-safe connection pool for PostgreSQL."""
     global _connection_pool
     if _connection_pool is None and DATABASE_URL:
-        try:
-            min_conn = int(os.getenv("DB_POOL_MIN", "2"))
-            max_conn = int(os.getenv("DB_POOL_MAX", "20"))
-            _connection_pool = pool.ThreadedConnectionPool(
-                minconn=min_conn,
-                maxconn=max_conn,
-                dsn=DATABASE_URL,
-                cursor_factory=psycopg2.extras.RealDictCursor,
-            )
-        except Exception as e:
-            print(f"[WARN] Failed to initialize ThreadedConnectionPool: {e}")
-            _connection_pool = None
+        with _pool_lock:
+            if _connection_pool is None and DATABASE_URL:
+                try:
+                    min_conn = int(os.getenv("DB_POOL_MIN", "2"))
+                    max_conn = int(os.getenv("DB_POOL_MAX", "20"))
+                    _connection_pool = pool.ThreadedConnectionPool(
+                        minconn=min_conn,
+                        maxconn=max_conn,
+                        dsn=DATABASE_URL,
+                        cursor_factory=psycopg2.extras.RealDictCursor,
+                    )
+                except Exception as e:
+                    print(f"[WARN] Failed to initialize ThreadedConnectionPool: {e}")
+                    _connection_pool = None
     return _connection_pool
 
 
@@ -91,7 +95,14 @@ def _get_conn():
             raise
         finally:
             try:
-                pool_inst.putconn(conn)
+                if getattr(conn, "closed", 0):
+                    pool_inst.putconn(conn, close=True)
+                else:
+                    try:
+                        conn.rollback()
+                    except Exception:
+                        pass
+                    pool_inst.putconn(conn)
             except Exception:
                 pass
     else:
@@ -233,6 +244,8 @@ def init_db() -> None:
     """Create tables if they don't exist. Safe to call on every startup."""
     if not DATABASE_URL:
         return
+    if not _is_valid_uuid(suggestion_id):
+        return False
     try:
         with _get_conn() as conn:
             with conn.cursor() as cur:
@@ -358,6 +371,8 @@ def get_roast(roast_id: str) -> Optional[dict]:
     if not _is_valid_uuid(roast_id):
         return None
 
+    if not _is_valid_uuid(suggestion_id):
+        return False
     try:
         with _get_conn() as conn:
             with conn.cursor() as cur:
@@ -467,44 +482,40 @@ _users_memory: dict[str, dict] = {}
 
 
 def create_or_get_user(email: str) -> dict:
-    """Get or create user record by email."""
+    """Get or create user record by normalized email."""
+    clean_email = (email or "").strip().lower()
     now_utc = datetime.now(timezone.utc).isoformat()
     if not DATABASE_URL:
-        if email not in _users_memory:
+        if clean_email not in _users_memory:
             user_id = str(uuid4())
-            _users_memory[email] = {
+            _users_memory[clean_email] = {
                 "id": user_id,
-                "email": email,
+                "email": clean_email,
                 "created_at": now_utc,
                 "stripe_customer_id": None,
                 "subscription_status": "free",
                 "preferred_language": None,
             }
-        return _users_memory[email]
+        return _users_memory[clean_email]
 
     with _get_conn() as conn:
         with conn.cursor() as cur:
-            cur.execute("SELECT * FROM users WHERE email = %s", (email,))
-            row = cur.fetchone()
-            if row:
-                d = dict(row)
-                if isinstance(d.get("id"), uuid.UUID):
-                    d["id"] = str(d["id"])
-                if isinstance(d.get("created_at"), (datetime, date)):
-                    d["created_at"] = d["created_at"].isoformat()
-                return d
             user_id = str(uuid4())
             cur.execute(
                 """
                 INSERT INTO users (id, email, subscription_status, created_at)
                 VALUES (%s, %s, 'free', %s)
+                ON CONFLICT (email) DO NOTHING
                 RETURNING *
                 """,
-                (user_id, email, now_utc),
+                (user_id, clean_email, now_utc),
             )
-            created = cur.fetchone()
+            row = cur.fetchone()
+            if not row:
+                cur.execute("SELECT * FROM users WHERE email = %s", (clean_email,))
+                row = cur.fetchone()
         conn.commit()
-    d = dict(created)
+    d = dict(row)
     if isinstance(d.get("id"), uuid.UUID):
         d["id"] = str(d["id"])
     if isinstance(d.get("created_at"), (datetime, date)):
@@ -513,10 +524,12 @@ def create_or_get_user(email: str) -> dict:
 
 
 def update_subscription(email: str, status: str, customer_id: Optional[str] = None) -> None:
-    """Update subscription status for user."""
-    create_or_get_user(email)
+    """Update subscription status for normalized user email."""
+    clean_email = (email or "").strip().lower()
+    if not clean_email:
+        return
+    user = create_or_get_user(clean_email)
     if not DATABASE_URL:
-        user = create_or_get_user(email)
         user["subscription_status"] = status
         if customer_id:
             user["stripe_customer_id"] = customer_id
@@ -531,7 +544,7 @@ def update_subscription(email: str, status: str, customer_id: Optional[str] = No
                     stripe_customer_id = COALESCE(%s, stripe_customer_id)
                 WHERE email = %s
                 """,
-                (status, customer_id, email),
+                (status, customer_id, clean_email),
             )
         conn.commit()
 
@@ -561,10 +574,13 @@ def get_user_subscription(email: str) -> str:
 
 
 def update_user_language(email: str, language: str) -> None:
-    """Update preferred language for user."""
-    create_or_get_user(email)
+    """Update preferred language for normalized user email."""
+    clean_email = (email or "").strip().lower()
+    if not clean_email:
+        return
+    create_or_get_user(clean_email)
     if not DATABASE_URL:
-        user = _users_memory.get(email)
+        user = _users_memory.get(clean_email)
         if user:
             user["preferred_language"] = language
         return
@@ -577,20 +593,23 @@ def update_user_language(email: str, language: str) -> None:
                 SET preferred_language = %s
                 WHERE email = %s
                 """,
-                (language, email),
+                (language, clean_email),
             )
         conn.commit()
 
 
 def get_user_language(email: str) -> Optional[str]:
-    """Get preferred language for user email."""
+    """Get preferred language for normalized user email."""
+    clean_email = (email or "").strip().lower()
+    if not clean_email:
+        return None
     if not DATABASE_URL:
-        user = _users_memory.get(email)
+        user = _users_memory.get(clean_email)
         return user.get("preferred_language") if user else None
 
     with _get_conn() as conn:
         with conn.cursor() as cur:
-            cur.execute("SELECT preferred_language FROM users WHERE email = %s", (email,))
+            cur.execute("SELECT preferred_language FROM users WHERE email = %s", (clean_email,))
             row = cur.fetchone()
             return row["preferred_language"] if row else None
 
@@ -641,10 +660,22 @@ def add_to_waitlist(
 
     with _get_conn() as conn:
         with conn.cursor() as cur:
-            cur.execute("SELECT * FROM pro_waitlist WHERE email = %s", (clean_email,))
-            row = cur.fetchone()
-            if row:
-                d = dict(row)
+            entry_id = str(uuid4())
+            valid_user_uuid = user_id if _is_valid_uuid(user_id) else None
+            cur.execute(
+                """
+                INSERT INTO pro_waitlist (id, email, source, user_id, created_at)
+                VALUES (%s, %s, %s, %s, %s)
+                ON CONFLICT (email) DO NOTHING
+                RETURNING *
+                """,
+                (entry_id, clean_email, source or "pricing", valid_user_uuid, now_utc),
+            )
+            created = cur.fetchone()
+            if not created:
+                cur.execute("SELECT * FROM pro_waitlist WHERE email = %s", (clean_email,))
+                existing = cur.fetchone()
+                d = dict(existing)
                 if isinstance(d.get("id"), uuid.UUID):
                     d["id"] = str(d["id"])
                 if isinstance(d.get("user_id"), uuid.UUID):
@@ -652,18 +683,6 @@ def add_to_waitlist(
                 if isinstance(d.get("created_at"), (datetime, date)):
                     d["created_at"] = d["created_at"].isoformat()
                 return d, False
-
-            entry_id = str(uuid4())
-            valid_user_uuid = user_id if _is_valid_uuid(user_id) else None
-            cur.execute(
-                """
-                INSERT INTO pro_waitlist (id, email, source, user_id, created_at)
-                VALUES (%s, %s, %s, %s, %s)
-                RETURNING *
-                """,
-                (entry_id, clean_email, source or "pricing", valid_user_uuid, now_utc),
-            )
-            created = cur.fetchone()
         conn.commit()
 
     d = dict(created)
@@ -680,6 +699,8 @@ def get_waitlist_count() -> int:
     """Return total number of users on waitlist."""
     if not DATABASE_URL:
         return len(_waitlist_memory)
+    if not _is_valid_uuid(suggestion_id):
+        return False
     try:
         with _get_conn() as conn:
             with conn.cursor() as cur:
@@ -695,6 +716,8 @@ def get_waitlist_entries(limit: int = 100) -> list[dict]:
     if not DATABASE_URL:
         entries = list(_waitlist_memory.values())
         return entries[-limit:]
+    if not _is_valid_uuid(suggestion_id):
+        return False
     try:
         with _get_conn() as conn:
             with conn.cursor() as cur:
@@ -732,6 +755,8 @@ def update_roast_voice(roast_id: str, script: str, audio_path: str) -> None:
             _memory_store[roast_id]["voice_audio_path"] = audio_path
         return
 
+    if not _is_valid_uuid(roast_id):
+        return
     with _get_conn() as conn:
         with conn.cursor() as cur:
             cur.execute(
@@ -845,6 +870,8 @@ def get_battle(battle_id: str) -> Optional[dict]:
     if not _is_valid_uuid(battle_id):
         return None
 
+    if not _is_valid_uuid(suggestion_id):
+        return False
     try:
         with _get_conn() as conn:
             with conn.cursor() as cur:
@@ -967,6 +994,8 @@ def get_wall_entries(
     limit: int = 20,
 ) -> dict:
     """Fetch paginated, unhidden public wall entries."""
+    page = max(1, page)
+    limit = max(1, limit)
     offset = max(0, (page - 1) * limit)
 
     if not DATABASE_URL:
@@ -1132,7 +1161,7 @@ def get_unfeatured_candidate_roasts(entry_type: str = "fame", limit: int = 2) ->
                       AND r.id NOT IN (
                           SELECT roast_id FROM wall_entries WHERE roast_id IS NOT NULL
                       )
-                    ORDER BY r.created_at DESC, r.overall_score DESC
+                    ORDER BY r.overall_score DESC, r.created_at DESC
                     LIMIT %s
                     """,
                     (limit,),
@@ -1148,7 +1177,7 @@ def get_unfeatured_candidate_roasts(entry_type: str = "fame", limit: int = 2) ->
                       AND r.id NOT IN (
                           SELECT roast_id FROM wall_entries WHERE roast_id IS NOT NULL
                       )
-                    ORDER BY r.created_at DESC, r.overall_score ASC
+                    ORDER BY r.overall_score ASC, r.created_at DESC
                     LIMIT %s
                     """,
                     (limit,),
@@ -1179,6 +1208,8 @@ def get_last_wall_rotation_date() -> Optional[str]:
     if not DATABASE_URL:
         return _last_wall_rotation_date
 
+    if not _is_valid_uuid(suggestion_id):
+        return False
     try:
         with _get_conn() as conn:
             with conn.cursor() as cur:
@@ -1200,6 +1231,8 @@ def record_wall_rotation(date_str: str, rotated_count: int) -> None:
     if not DATABASE_URL:
         return
 
+    if not _is_valid_uuid(suggestion_id):
+        return False
     try:
         with _get_conn() as conn:
             with conn.cursor() as cur:
@@ -1229,6 +1262,8 @@ def get_roast_reactions(roast_id: str) -> dict[str, int]:
                 base[k] = v
         return base
 
+    if not _is_valid_uuid(suggestion_id):
+        return False
     try:
         with _get_conn() as conn:
             with conn.cursor() as cur:
@@ -1254,6 +1289,8 @@ def add_roast_reaction(roast_id: str, emoji: str) -> dict[str, int]:
         _reactions_memory[roast_id][emoji] = _reactions_memory[roast_id].get(emoji, 0) + 1
         return dict(_reactions_memory[roast_id])
 
+    if not _is_valid_uuid(suggestion_id):
+        return False
     try:
         with _get_conn() as conn:
             with conn.cursor() as cur:
@@ -1302,6 +1339,8 @@ def record_visit(visitor_hash: str, path: str = "/") -> dict:
             "pageviews_today": _usage_memory.get(f"stats:pageviews:{today_utc}", 0),
         }
 
+    if not _is_valid_uuid(suggestion_id):
+        return False
     try:
         with _get_conn() as conn:
             with conn.cursor() as cur:
@@ -1405,6 +1444,8 @@ def get_analytics_stats(days: int = 7) -> dict:
     total_battles = 0
     total_pro = 0
 
+    if not _is_valid_uuid(suggestion_id):
+        return False
     try:
         with _get_conn() as conn:
             with conn.cursor() as cur:
@@ -1521,10 +1562,12 @@ def get_roasts_paginated(
                 grouped[key] = entry
             else:
                 grouped[key]["upload_count"] += 1
+                grouped[key]["id"] = item.get("id")
                 grouped[key]["created_at"] = item.get("created_at")
                 grouped[key]["overall_score"] = item.get("overall_score")
                 grouped[key]["band"] = item.get("band")
                 grouped[key]["one_line_verdict"] = item.get("one_line_verdict")
+                grouped[key]["resume_text"] = item.get("resume_text")
 
         total_unique = len(grouped) + HISTORICAL_UNIQUE_OFFSET
         items = list(grouped.values()) if unique_only else [
@@ -1547,6 +1590,8 @@ def get_roasts_paginated(
             total_filtered += HISTORICAL_UNIQUE_OFFSET if unique_only else HISTORICAL_ROASTS_OFFSET
         return items[clean_offset : clean_offset + clean_limit], total_filtered, total_unique, total_all
 
+    if not _is_valid_uuid(suggestion_id):
+        return False
     try:
         with _get_conn() as conn:
             with conn.cursor() as cur:
@@ -1744,6 +1789,8 @@ def get_suggestions(limit: int = 50, status: Optional[str] = None) -> list[dict]
             results = [s for s in results if s.get("status") == status]
         return results[:limit]
 
+    if not _is_valid_uuid(suggestion_id):
+        return False
     try:
         with _get_conn() as conn:
             with conn.cursor() as cur:
@@ -1789,6 +1836,8 @@ def update_suggestion_status(suggestion_id: str, status: str) -> bool:
                 return True
         return False
 
+    if not _is_valid_uuid(suggestion_id):
+        return False
     try:
         with _get_conn() as conn:
             with conn.cursor() as cur:
@@ -1808,6 +1857,8 @@ def get_suggestion_count() -> int:
     """Return total count of suggestions."""
     if not DATABASE_URL:
         return len(_suggestions_memory)
+    if not _is_valid_uuid(suggestion_id):
+        return False
     try:
         with _get_conn() as conn:
             with conn.cursor() as cur:

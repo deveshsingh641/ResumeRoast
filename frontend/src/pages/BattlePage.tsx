@@ -47,7 +47,7 @@ export default function BattlePage() {
       }
     };
     fetchBattle();
-  }, [id, isHinglish]);
+  }, [id]);
 
   const handleStartBattle = async () => {
     if (!file1 || !file2) {
@@ -446,7 +446,7 @@ export default function BattlePage() {
                   setBattleData(null);
                   setFile1(null);
                   setFile2(null);
-                  window.history.pushState({}, "", "/battle");
+                  navigate("/battle", { replace: true });
                 }}
                 className="btn-ghost"
               >
