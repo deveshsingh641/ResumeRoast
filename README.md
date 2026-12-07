@@ -1,29 +1,18 @@
-# Resume Roast 🔥
+# ResumeRoast
 
-<div align="center">
+Review a PDF or DOCX résumé, identify vague claims and compare two drafts. Try a fictional résumé first to avoid sharing personal information.
 
-![GitHub repo size](https://img.shields.io/github/repo-size/deveshsingh641/ResumeRoast?style=for-the-badge&color=orange)
-![GitHub stars](https://img.shields.io/github/stars/deveshsingh641/ResumeRoast?style=for-the-badge&color=yellow)
-![FastAPI](https://img.shields.io/badge/FastAPI-005571?style=for-the-badge&logo=fastapi)
-![React 19](https://img.shields.io/badge/React_19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)
-![Google Gemini](https://img.shields.io/badge/Google_Gemini-4285F4?style=for-the-badge&logo=google&logoColor=white)
+**[Open ResumeRoast](https://resume-roast-lemon.vercel.app)** · React · FastAPI · Gemini
 
-**Brutally honest AI-powered resume critiques with WhatsApp-style audio voice notes, head-to-head roast battles, and a community wall of shame.**
+![ResumeRoast illustrative workflow](./walkthroughs/ResumeRoast.svg)
 
-[Features](#-key-features) • [Quick Start](#-quick-start) • [Tech Stack](#-tech-stack) • [Environment Variables](#-environment-variables) • [API Reference](#-api-endpoints) • [Deployment](#-deployment)
+## A useful first review
 
-</div>
+1. Upload a sample résumé and look for one bullet that lacks context.
+2. Replace a vague task with a concrete action and a result you can substantiate.
+3. Compare the drafts before sharing anything publicly.
 
----
-
-## 💡 About Resume Roast
-
-Job hunting is exhausting, generic resume advice is boring, and sugarcoated feedback doesn't get you hired.
-
-**Resume Roast** analyzes PDF/DOCX resumes through Google Gemini AI to tear apart fluff, buzzwords, cringe formatting, and ATS red flags. It delivers savage yet actionable feedback, audio roasts formatted like WhatsApp voice notes, social share cards, head-to-head resume battles, and a public community wall.
-
----
+[Setup](#-quick-start) · [Configuration](#-environment-variables) · [API endpoints](#-api-endpoints) · [Deployment](#-deployment)
 
 ## ✨ Key Features
 
