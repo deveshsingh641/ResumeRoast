@@ -398,7 +398,7 @@ export default function ResultsPage() {
       )}
 
       {/* Top Bar Header */}
-      <header className="border-b border-white/[0.08] py-3 sm:py-4 px-3 sm:px-6 mb-6 sm:mb-12 relative z-10">
+      <header className="border-b border-white/[0.08] py-3 sm:py-4 px-3 sm:px-6 mb-6 sm:mb-12 relative z-30">
         <div className="max-w-[960px] mx-auto flex items-center justify-between gap-2">
           <Link
             to="/"

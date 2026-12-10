@@ -209,7 +209,6 @@ def _render_dashboard_html(request: Request) -> str:
         res_text = r.get("resume_text") or "No text content preserved."
         created = (r.get("created_at") or "")[:19].replace("T", " ")
         verdict = r.get("one_line_verdict") or "No verdict line."
-        import html
         safe_res_text = html.escape(res_text)
         safe_verdict = html.escape(verdict)
         recent_roasts_html += f"""

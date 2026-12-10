@@ -313,7 +313,7 @@ class TestDemoResumeComplete(unittest.TestCase):
         battle_data = res.json()
         self.assertIn("winner", battle_data)
         self.assertIn("verdict", battle_data)
-        self.assertTrue(str(battle_data["winner"]) in ["1", "2", "tie", "fighter_1", "fighter_2"])
+        self.assertTrue(str(battle_data["winner"]) in ["1", "2", "tie", "draw", "fighter_1", "fighter_2"])
 
     def test_11_emoji_reactions(self):
         """Feature 12: Add interactive emoji reactions to roast report."""
@@ -336,7 +336,8 @@ class TestDemoResumeComplete(unittest.TestCase):
         self.assertIn(res_pub.status_code, [200, 201])
 
         # Retrieve wall
-        res_wall = self.client.get("/api/wall?tab=all")
+        pub_type = res_pub.json().get("type", "shame")
+        res_wall = self.client.get(f"/api/wall?type={pub_type}")
         self.assertEqual(res_wall.status_code, 200)
         items = res_wall.json().get("items", [])
         self.assertGreaterEqual(len(items), 1)

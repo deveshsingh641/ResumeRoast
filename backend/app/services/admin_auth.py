@@ -70,12 +70,15 @@ def verify_admin_access(request: Request, explicit_key: Optional[str] = None) ->
         )
 
     # Check incoming credentials across explicit_key, cookie, header, and query parameter
+    query_admin_key = ""
+    if "query_string" in request.scope:
+        query_admin_key = request.query_params.get("admin_key") or request.query_params.get("key") or ""
+
     provided_key = (
         explicit_key
         or request.cookies.get("rr_admin_key")
         or request.headers.get("X-Admin-Key")
-        or request.query_params.get("admin_key")
-        or request.query_params.get("key")
+        or query_admin_key
         or ""
     ).strip()
 

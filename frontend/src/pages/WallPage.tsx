@@ -252,7 +252,7 @@ export default function WallPage() {
       />
 
       {/* Header */}
-      <header className="border-b border-white/[0.08] py-3 sm:py-4 px-3 sm:px-6 mb-6 sm:mb-8 relative z-10">
+      <header className="border-b border-white/[0.08] py-3 sm:py-4 px-3 sm:px-6 mb-6 sm:mb-8 relative z-30">
         <div className="max-w-[1100px] mx-auto flex items-center justify-between gap-2">
           <Link
             to="/"
