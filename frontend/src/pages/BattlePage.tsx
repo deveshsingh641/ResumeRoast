@@ -124,14 +124,14 @@ export default function BattlePage() {
         <div className="max-w-[1100px] mx-auto flex items-center justify-between gap-2">
           <Link
             to="/"
-            className="font-display text-base sm:text-lg tracking-tight text-paper select-none shrink-0"
+            className="font-display text-sm sm:text-lg tracking-tight text-paper select-none shrink-0"
           >
             RESUME<span className="text-stamp">ROAST</span>{" "}
-            <span className="text-ember font-mono text-[10px] sm:text-xs ml-0.5 sm:ml-1">
+            <span className="hidden sm:inline text-ember font-mono text-[10px] sm:text-xs ml-0.5 sm:ml-1">
               // BATTLE
             </span>
           </Link>
-          <div className="flex items-center gap-2 sm:gap-4">
+          <div className="flex items-center gap-1.5 sm:gap-4">
             <Link
               to="/wall"
               className="font-mono text-[11px] sm:text-xs text-tan-dim hover:text-tan transition-colors whitespace-nowrap"

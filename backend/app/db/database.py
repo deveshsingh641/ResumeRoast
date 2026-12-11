@@ -244,8 +244,6 @@ def init_db() -> None:
     """Create tables if they don't exist. Safe to call on every startup."""
     if not DATABASE_URL:
         return
-    if not _is_valid_uuid(suggestion_id):
-        return False
     try:
         with _get_conn() as conn:
             with conn.cursor() as cur:
@@ -371,8 +369,6 @@ def get_roast(roast_id: str) -> Optional[dict]:
     if not _is_valid_uuid(roast_id):
         return None
 
-    if not _is_valid_uuid(suggestion_id):
-        return False
     try:
         with _get_conn() as conn:
             with conn.cursor() as cur:
@@ -699,8 +695,6 @@ def get_waitlist_count() -> int:
     """Return total number of users on waitlist."""
     if not DATABASE_URL:
         return len(_waitlist_memory)
-    if not _is_valid_uuid(suggestion_id):
-        return False
     try:
         with _get_conn() as conn:
             with conn.cursor() as cur:
@@ -716,8 +710,6 @@ def get_waitlist_entries(limit: int = 100) -> list[dict]:
     if not DATABASE_URL:
         entries = list(_waitlist_memory.values())
         return entries[-limit:]
-    if not _is_valid_uuid(suggestion_id):
-        return False
     try:
         with _get_conn() as conn:
             with conn.cursor() as cur:
@@ -870,8 +862,6 @@ def get_battle(battle_id: str) -> Optional[dict]:
     if not _is_valid_uuid(battle_id):
         return None
 
-    if not _is_valid_uuid(suggestion_id):
-        return False
     try:
         with _get_conn() as conn:
             with conn.cursor() as cur:
@@ -1208,8 +1198,6 @@ def get_last_wall_rotation_date() -> Optional[str]:
     if not DATABASE_URL:
         return _last_wall_rotation_date
 
-    if not _is_valid_uuid(suggestion_id):
-        return False
     try:
         with _get_conn() as conn:
             with conn.cursor() as cur:
@@ -1231,8 +1219,6 @@ def record_wall_rotation(date_str: str, rotated_count: int) -> None:
     if not DATABASE_URL:
         return
 
-    if not _is_valid_uuid(suggestion_id):
-        return False
     try:
         with _get_conn() as conn:
             with conn.cursor() as cur:
@@ -1262,8 +1248,6 @@ def get_roast_reactions(roast_id: str) -> dict[str, int]:
                 base[k] = v
         return base
 
-    if not _is_valid_uuid(suggestion_id):
-        return False
     try:
         with _get_conn() as conn:
             with conn.cursor() as cur:
@@ -1289,8 +1273,6 @@ def add_roast_reaction(roast_id: str, emoji: str) -> dict[str, int]:
         _reactions_memory[roast_id][emoji] = _reactions_memory[roast_id].get(emoji, 0) + 1
         return dict(_reactions_memory[roast_id])
 
-    if not _is_valid_uuid(suggestion_id):
-        return False
     try:
         with _get_conn() as conn:
             with conn.cursor() as cur:
@@ -1339,8 +1321,6 @@ def record_visit(visitor_hash: str, path: str = "/") -> dict:
             "pageviews_today": _usage_memory.get(f"stats:pageviews:{today_utc}", 0),
         }
 
-    if not _is_valid_uuid(suggestion_id):
-        return False
     try:
         with _get_conn() as conn:
             with conn.cursor() as cur:
@@ -1444,8 +1424,6 @@ def get_analytics_stats(days: int = 7) -> dict:
     total_battles = 0
     total_pro = 0
 
-    if not _is_valid_uuid(suggestion_id):
-        return False
     try:
         with _get_conn() as conn:
             with conn.cursor() as cur:
@@ -1590,8 +1568,6 @@ def get_roasts_paginated(
             total_filtered += HISTORICAL_UNIQUE_OFFSET if unique_only else HISTORICAL_ROASTS_OFFSET
         return items[clean_offset : clean_offset + clean_limit], total_filtered, total_unique, total_all
 
-    if not _is_valid_uuid(suggestion_id):
-        return False
     try:
         with _get_conn() as conn:
             with conn.cursor() as cur:
@@ -1789,8 +1765,6 @@ def get_suggestions(limit: int = 50, status: Optional[str] = None) -> list[dict]
             results = [s for s in results if s.get("status") == status]
         return results[:limit]
 
-    if not _is_valid_uuid(suggestion_id):
-        return False
     try:
         with _get_conn() as conn:
             with conn.cursor() as cur:
@@ -1857,8 +1831,6 @@ def get_suggestion_count() -> int:
     """Return total count of suggestions."""
     if not DATABASE_URL:
         return len(_suggestions_memory)
-    if not _is_valid_uuid(suggestion_id):
-        return False
     try:
         with _get_conn() as conn:
             with conn.cursor() as cur:

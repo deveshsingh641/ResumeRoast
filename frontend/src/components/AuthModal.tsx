@@ -51,13 +51,20 @@ export default function AuthModal({
       clearTimeout(closeTimerRef.current);
       closeTimerRef.current = null;
     }
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && isOpen) onClose();
+    };
+    if (isOpen) {
+      window.addEventListener("keydown", handleKeyDown);
+    }
     return () => {
+      window.removeEventListener("keydown", handleKeyDown);
       if (closeTimerRef.current) {
         clearTimeout(closeTimerRef.current);
         closeTimerRef.current = null;
       }
     };
-  }, [isOpen]);
+  }, [isOpen, onClose]);
 
   // Sync / Login execution function
   const performSync = async (

@@ -76,11 +76,12 @@ export default function UserAccountNav({
           <button
             type="button"
             onClick={() => setShowAuthModal(true)}
-            className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-sm bg-white/5 hover:bg-white/10 text-paper border border-white/15 text-[11px] sm:text-xs font-mono font-medium transition cursor-pointer shrink-0"
+            aria-label="Sign In"
+            className="inline-flex items-center gap-1.5 px-2 sm:px-3 py-1 sm:py-1.5 rounded-sm bg-white/5 hover:bg-white/10 text-paper border border-white/15 text-[11px] sm:text-xs font-mono font-medium transition cursor-pointer shrink-0"
             title="Sign in with your email to sync Pro plan"
           >
             <span>👤</span>
-            <span className="font-bold">
+            <span className="font-bold hidden sm:inline">
               {isHinglish ? "Sign In" : "Sign In"}
             </span>
           </button>
