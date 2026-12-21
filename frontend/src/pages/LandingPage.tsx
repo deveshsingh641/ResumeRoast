@@ -5,6 +5,7 @@ import { normalizeLang } from "@/i18n/detector";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import ScoreStamp from "@/components/ScoreStamp";
 import PaperMockup from "@/components/PaperMockup";
+import MarqueeTicker from "@/components/MarqueeTicker";
 import Footer from "@/components/Footer";
 import WaitlistModal from "@/components/WaitlistModal";
 import CheckoutModal from "@/components/CheckoutModal";
@@ -633,6 +634,9 @@ export default function LandingPage() {
           </div>
         </div>
       </header>
+
+      {/* Marquee Ticker */}
+      <MarqueeTicker />
 
       {/* ── Focused, Zero-Clutter Hero ── */}
       <section className="pt-8 pb-8 sm:pt-12 sm:pb-10 px-3 sm:px-4 text-center relative overflow-hidden">
