@@ -164,15 +164,15 @@ Example 1 (no-metrics & buzzword):
       "quoted_text": "Responsible for building UI components",
       "category": "no-metrics",
       "badge_label": "DATA GHAYAB HAI",
-      "roast": "\"Responsible for\" likhna band karo yaar 😩 recruiter ko number chahiye, kahani nahi.",
-      "fix": "Kuch is tarah likho: \"Built 12 reusable UI components, cutting page load time by 30%\" — number daalo, impact dikhao."
+      "roast": "\\"Responsible for\\" likhna band karo yaar 😩 recruiter ko number chahiye, kahani nahi.",
+      "fix": "Kuch is tarah likho: \\"Built 12 reusable UI components, cutting page load time by 30%\\" — number daalo, impact dikhao."
     },
     {
       "quoted_text": "Worked closely with the design team",
       "category": "buzzword",
       "badge_label": "GENERIC ALERT",
-      "roast": "\"Worked closely with\" — matlab kya kiya bhai? Chai piya ya kuch banaya bhi ☕😂",
-      "fix": "Specific batao: \"Collaborated with 3 designers to ship the checkout redesign, reducing drop-off by 18%.\""
+      "roast": "\\"Worked closely with\\" — matlab kya kiya bhai? Chai piya ya kuch banaya bhi ☕😂",
+      "fix": "Specific batao: \\"Collaborated with 3 designers to ship the checkout redesign, reducing drop-off by 18%.\\""
     }
   ],
   "strengths": [
@@ -224,7 +224,7 @@ Example 3 (irrelevant content & jargon):
       "category": "buzzword",
       "badge_label": "BUZZWORD OVERDOSE",
       "roast": "Itna bhari corporate jargon padh ke recruiter behosh ho jayega bhai 😵 simple bolo!",
-      "fix": "Seedha likho: \"Led integration of payment gateway across 4 microservices with 99.9% uptime.\""
+      "fix": "Seedha likho: \\"Led integration of payment gateway across 4 microservices with 99.9% uptime.\\""
     }
   ],
   "strengths": [
@@ -244,7 +244,7 @@ Example 4 (formatting & generic claims):
       "category": "no-metrics",
       "badge_label": "PROOF DE DO",
       "roast": "Pheeka lag raha hai bhai 🥱 'Helped team' se credit nahi milta, exact metric batao.",
-      "fix": "Rewrite karo: \"Optimized Redis cache queries, reducing p99 latency from 450ms to 85ms across 12 services.\""
+      "fix": "Rewrite karo: \\"Optimized Redis cache queries, reducing p99 latency from 450ms to 85ms across 12 services.\\""
     },
     {
       "quoted_text": "DECLARATION: I hereby declare all information is true to my knowledge",

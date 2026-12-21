@@ -28,7 +28,7 @@ def validate_file_signature(file_bytes: bytes, filename: str) -> str:
         return "pdf"
 
     # Check for presentation slides (.ppt / .pptx / .odp)
-    fn_lower = filename.lower()
+    fn_lower = (filename or "").lower()
     if fn_lower.endswith((".ppt", ".pptx", ".pps", ".ppsx", ".key", ".odp")):
         raise ValueError(
             "Presentation slides (.ppt/.pptx) are not accepted. Resume Roast only grades candidate resumes in PDF or Word (DOCX) format."
@@ -40,15 +40,15 @@ def validate_file_signature(file_bytes: bytes, filename: str) -> str:
         try:
             with zipfile.ZipFile(io.BytesIO(file_bytes)) as zf:
                 namelist = zf.namelist()
-                if any("ppt/" in name for name in namelist):
+                if any(name.startswith("ppt/") for name in namelist):
                     raise ValueError(
                         "Presentation slides (.ppt/.pptx) are not accepted. Resume Roast only grades candidate resumes in PDF or Word (DOCX) format."
                     )
-                if any("xl/" in name for name in namelist):
+                if any(name.startswith("xl/") for name in namelist):
                     raise ValueError(
                         "Spreadsheets (.xls/.xlsx) are not accepted. Resume Roast only grades candidate resumes in PDF or Word (DOCX) format."
                     )
-                if any("word/document.xml" in name for name in namelist):
+                if "word/document.xml" in namelist:
                     return "docx"
         except ValueError:
             raise
@@ -237,10 +237,10 @@ def map_quoted_text_to_offsets(
             offsets.append((None, None))
             continue
 
-        # 1. Exact case-insensitive match
-        idx = lower_full.find(clean_qt.lower())
-        if idx != -1:
-            offsets.append((idx, idx + len(clean_qt)))
+        # 1. Exact case-insensitive match (regex preserves original string indices across Unicode case folding)
+        m_exact = re.search(re.escape(clean_qt), full_text, re.IGNORECASE)
+        if m_exact:
+            offsets.append((m_exact.start(), m_exact.end()))
             continue
 
         # 2. Match with normalized whitespace regex across full_text

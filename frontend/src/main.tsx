@@ -31,6 +31,7 @@ axios.defaults.withCredentials = true;
 if (typeof window !== "undefined") {
   try {
     const searchParams = new URLSearchParams(window.location.search);
+    let urlDirty = false;
     const tokenParam =
       searchParams.get("pro_token") || searchParams.get("token");
     if (tokenParam && tokenParam.trim()) {
@@ -39,12 +40,7 @@ if (typeof window !== "undefined") {
       sessionStorage.setItem("resumeroast_pro_token", cleanToken);
       searchParams.delete("pro_token");
       searchParams.delete("token");
-      const cleanQuery = searchParams.toString();
-      const cleanUrl =
-        window.location.pathname +
-        (cleanQuery ? `?${cleanQuery}` : "") +
-        window.location.hash;
-      window.history.replaceState({}, document.title, cleanUrl);
+      urlDirty = true;
     }
     const emailParam = searchParams.get("email");
     if (emailParam && emailParam.trim()) {
@@ -52,6 +48,16 @@ if (typeof window !== "undefined") {
         "resumeroast_user_email",
         emailParam.trim().toLowerCase(),
       );
+      searchParams.delete("email");
+      urlDirty = true;
+    }
+    if (urlDirty) {
+      const cleanQuery = searchParams.toString();
+      const cleanUrl =
+        window.location.pathname +
+        (cleanQuery ? `?${cleanQuery}` : "") +
+        window.location.hash;
+      window.history.replaceState({}, document.title, cleanUrl);
     }
   } catch {}
 }

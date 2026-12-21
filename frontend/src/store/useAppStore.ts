@@ -64,10 +64,14 @@ export const useAppStore = create<AppState>((set) => ({
   uploadError: null,
   result: null,
   usage: null,
-  userEmail:
-    typeof window !== "undefined"
-      ? localStorage.getItem("resumeroast_user_email")
-      : null,
+  userEmail: (() => {
+    if (typeof window === "undefined") return null;
+    try {
+      return localStorage.getItem("resumeroast_user_email");
+    } catch {
+      return null;
+    }
+  })(),
 
   setUploadStatus: (status) => set({ uploadStatus: status }),
   setUploadError: (error) => set({ uploadError: error }),
@@ -75,21 +79,32 @@ export const useAppStore = create<AppState>((set) => ({
   setUsage: (usage) => set({ usage }),
   setUserEmail: (email) => {
     if (typeof window !== "undefined") {
-      if (email) {
-        localStorage.setItem("resumeroast_user_email", email);
-      } else {
-        localStorage.removeItem("resumeroast_user_email");
-      }
+      try {
+        if (email) {
+          localStorage.setItem("resumeroast_user_email", email);
+        } else {
+          localStorage.removeItem("resumeroast_user_email");
+        }
+      } catch {}
     }
     set({ userEmail: email });
   },
   logout: () => {
     if (typeof window !== "undefined") {
+      const headers: Record<string, string> = {};
+      try {
+        const tok =
+          localStorage.getItem("resumeroast_pro_token") ||
+          sessionStorage.getItem("resumeroast_pro_token");
+        const em = localStorage.getItem("resumeroast_user_email");
+        if (tok) headers["X-Pro-Token"] = tok;
+        if (em) headers["X-User-Email"] = em;
+      } catch {}
+      axios.post("/api/auth/logout", {}, { headers }).catch(() => {});
       try {
         localStorage.removeItem("resumeroast_pro_token");
         sessionStorage.removeItem("resumeroast_pro_token");
         localStorage.removeItem("resumeroast_user_email");
-        axios.post("/api/auth/logout").catch(() => {});
       } catch {}
     }
     set({
@@ -102,6 +117,5 @@ export const useAppStore = create<AppState>((set) => ({
       uploadStatus: "idle",
       uploadError: null,
       result: null,
-      usage: null,
     }),
 }));

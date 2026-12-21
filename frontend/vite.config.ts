@@ -26,11 +26,7 @@ export default defineConfig({
           if (id.includes('node_modules/html2canvas')) {
             return 'canvas'
           }
-          if (
-            id.includes('node_modules/react') ||
-            id.includes('node_modules/react-dom') ||
-            id.includes('node_modules/react-router-dom')
-          ) {
+          if (/node_modules[\\/](react|react-dom|react-router-dom)[\\/]/.test(id)) {
             return 'react-vendor'
           }
         },

@@ -457,12 +457,12 @@ def _call_groq_api(api_key: str, resume_text: str, exclusion_block: str = "", la
         resume_text=resume_text[:6000],
         exclusion_block=f"\n{exclusion_block}\n" if exclusion_block else "",
     )
-    models_to_try = [
+    models_to_try = list(dict.fromkeys([
         os.getenv("GROQ_MODEL", "openai/gpt-oss-120b"),
         "openai/gpt-oss-120b",
         "openai/gpt-oss-20b",
         "qwen/qwen3.8-27b",
-    ]
+    ]))
     last_err = None
     with httpx.Client(timeout=15.0) as client:
         for model in models_to_try:
@@ -973,7 +973,7 @@ KNOWN_TOOLS = [
 def _extract_tool(text: str) -> str | None:
     t_lower = text.lower()
     for t in KNOWN_TOOLS:
-        if re.search(rf"\b{re.escape(t)}\b", t_lower):
+        if re.search(rf"(?<!\w){re.escape(t)}(?!\w)", t_lower):
             return t
     return None
 
@@ -1082,7 +1082,7 @@ def _extract_grounded_strengths(resume_text: str, domain: str, lang: str) -> lis
         "ArgoCD", "Prometheus", "Grafana", "OSCP", "CISSP", "Splunk", "Linux", "Java", "C++"
     ]
     for tool in ALL_TOOLS:
-        if re.search(rf"\b{re.escape(tool.lower())}\b", lower):
+        if re.search(rf"(?<!\w){re.escape(tool.lower())}(?!\w)", lower):
             found_tools.append(tool)
 
     if found_tools:
@@ -1109,7 +1109,7 @@ def _extract_grounded_strengths(resume_text: str, domain: str, lang: str) -> lis
             strengths.append("Public profiles and verification links are present for recruiter cross-referencing 🔗")
 
     # 4. Credentials & Degrees detection
-    has_credentials = bool(re.search(r"\b(ph\.d|m\.s\.|b\.s\.|cfa|pe|dvm|rn|oscp|cissp|j\.d\.|mba)\b", lower))
+    has_credentials = bool(re.search(r"(?<!\w)(ph\.d|m\.s\.|b\.s\.|cfa|pe|dvm|rn|oscp|cissp|j\.d\.|mba)(?!\w)", lower))
     if has_credentials:
         if lang == "hi-IN":
             strengths.append("Educational pedigree aur certifications clearly structured hain 🎓")
@@ -1594,14 +1594,17 @@ def _validate_schema(data: dict, resume_text: str | None = None, language: str =
         raise ValueError(f"Missing top-level keys: {missing}")
 
     score = data["overall_score"]
-    if not isinstance(score, int) or not (0 <= score <= 100):
+    if isinstance(score, bool):
+        raise ValueError(f"overall_score must be integer 0-100, got bool {score!r}")
+    if not isinstance(score, int):
         if isinstance(score, (float, str)):
             try:
-                data["overall_score"] = int(float(score))
+                score = int(float(score))
             except Exception:
                 raise ValueError(f"overall_score must be integer 0-100, got {score!r}")
         else:
             raise ValueError(f"overall_score must be integer 0-100, got {score!r}")
+    data["overall_score"] = max(0, min(100, score))
 
     band = str(data.get("band", "")).lower().strip()
     if band not in VALID_BANDS:
@@ -1615,7 +1618,7 @@ def _validate_schema(data: dict, resume_text: str | None = None, language: str =
         data["band"] = band
 
     # Tone check on one_line_verdict
-    verdict = str(data.get("one_line_verdict", ""))
+    verdict = str(data.get("one_line_verdict") or "").strip()
     if not verdict:
         raise ValueError("one_line_verdict cannot be empty")
 
@@ -2069,8 +2072,8 @@ def generate_roast_comeback(
     history = history or []
 
     # Extract past AI responses to prevent duplicate replies in the same session
-    past_ai_texts = {h.get("text", "").strip() for h in history if h.get("sender") == "ai"}
-    past_user_msgs = [h.get("text", "").strip().lower() for h in history if h.get("sender") == "user"]
+    past_ai_texts = {(h.get("text") or "").strip() for h in history if h.get("sender") == "ai"}
+    past_user_msgs = [(h.get("text") or "").strip().lower() for h in history if h.get("sender") == "user"]
     turn_number = len(past_user_msgs)
 
     # 1. Attempt LLM generation via Groq or Gemini
@@ -2092,30 +2095,30 @@ def generate_roast_comeback(
 
     groq_key = os.getenv("GROQ_API_KEY", "").strip()
     if groq_key:
-        groq_models = [os.getenv("GROQ_MODEL", "openai/gpt-oss-120b"), "openai/gpt-oss-120b", "openai/gpt-oss-20b"]
-        for g_model in groq_models:
-            try:
-                url = "https://api.groq.com/openai/v1/chat/completions"
-                headers = {"Authorization": f"Bearer {groq_key}", "Content-Type": "application/json"}
-                payload = {
-                    "model": g_model,
-                    "messages": [
-                        {"role": "system", "content": sys_prompt},
-                        {"role": "user", "content": user_msg},
-                    ],
-                    "temperature": 0.8,
-                    "max_tokens": 120,
-                }
-                with httpx.Client(timeout=4.0) as client:
+        groq_models = list(dict.fromkeys([os.getenv("GROQ_MODEL", "openai/gpt-oss-120b"), "openai/gpt-oss-120b", "openai/gpt-oss-20b"]))
+        with httpx.Client(timeout=4.0) as client:
+            for g_model in groq_models:
+                try:
+                    url = "https://api.groq.com/openai/v1/chat/completions"
+                    headers = {"Authorization": f"Bearer {groq_key}", "Content-Type": "application/json"}
+                    payload = {
+                        "model": g_model,
+                        "messages": [
+                            {"role": "system", "content": sys_prompt},
+                            {"role": "user", "content": user_msg},
+                        ],
+                        "temperature": 0.8,
+                        "max_tokens": 120,
+                    }
                     resp = client.post(url, headers=headers, json=payload)
                     if resp.status_code == 200:
                         out = resp.json()["choices"][0]["message"]["content"].strip().strip('"`* \n')
                         if out and len(out) >= 15 and out not in past_ai_texts:
                             return out
-            except Exception as e:
-                logger.debug(f"Groq comeback model {g_model} skipped: {e}")
+                except Exception as e:
+                    logger.debug(f"Groq comeback model {g_model} skipped: {e}")
 
-    gemini_key = os.getenv("GEMINI_API_KEY", "")
+    gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
     if gemini_key:
         preferred_model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
         candidate_models = list(dict.fromkeys([
@@ -2126,22 +2129,22 @@ def generate_roast_comeback(
             "gemini-2.5-pro",
             "gemini-pro-latest",
         ]))
-        for model in candidate_models:
-            try:
-                url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={gemini_key}"
-                payload = {
-                    "contents": [{"parts": [{"text": sys_prompt}]}],
-                    "generationConfig": {"temperature": 0.8, "maxOutputTokens": 250},
-                }
-                with httpx.Client(timeout=3.5) as client:
+        with httpx.Client(timeout=3.5) as client:
+            for model in candidate_models:
+                try:
+                    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={gemini_key}"
+                    payload = {
+                        "contents": [{"parts": [{"text": sys_prompt}]}],
+                        "generationConfig": {"temperature": 0.8, "maxOutputTokens": 250},
+                    }
                     resp = client.post(url, json=payload)
                     if resp.status_code == 200:
                         out = resp.json().get("candidates", [{}])[0].get("content", {}).get("parts", [{}])[0].get("text", "").strip()
                         out = out.strip('"`* \n')
                         if out and len(out) >= 20 and out not in past_ai_texts:
                             return out
-            except Exception as e:
-                logger.debug(f"Gemini comeback model {model} skipped: {e}")
+                except Exception as e:
+                    logger.debug(f"Gemini comeback model {model} skipped: {e}")
 
     # 2. Intelligent, Intent-Driven Conversational Fallback Engine
     msg_l = user_msg.lower().strip()
@@ -2152,8 +2155,8 @@ def generate_roast_comeback(
         if issues:
             idx = advice_count % len(issues)
             iss = issues[idx]
-            flaw = iss.get("quoted_text", "").strip() or "vague bullet point"
-            fix = iss.get("fix", "").strip() or "Action verb + quantifiable impact"
+            flaw = (iss.get("quoted_text") or "").strip() or "vague bullet point"
+            fix = (iss.get("fix") or "").strip() or "Action verb + quantifiable impact"
             if lang == "hi-IN":
                 variants = [
                     f"Sabse pehle ye line dekh: '{flaw}'. Isko hata kar likh: '{fix}'. Recruiter ko measurable output chahiye, hawa-baazi nahi! 📝",

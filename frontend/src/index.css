@@ -28,7 +28,7 @@
 
   html,
   body {
-    overflow-x: hidden;
+    overflow-x: clip;
     max-width: 100%;
   }
 
@@ -294,7 +294,7 @@
 }
 
 /* On touch/mobile devices, strictly enforce standard cursor: auto */
-@media (hover: none), (pointer: coarse), (max-width: 768px) {
+@media (hover: none), (pointer: coarse) {
   html,
   body,
   .desk-cursor,
@@ -435,8 +435,7 @@ select:-webkit-autofill:focus {
 }
 
 /* ── Safari Backdrop Filter Fallback ── */
-.backdrop-blur-\[6px\],
-[class*="backdrop-blur"] {
+.backdrop-blur-\[6px\] {
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
 }

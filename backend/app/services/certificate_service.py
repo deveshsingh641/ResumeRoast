@@ -81,7 +81,8 @@ def generate_certificate_pdf(
     """
     from app.i18n.mapping import normalize_language
     lang = normalize_language(language)
-    pdf_filename = f"certificate-{roast_id}-{lang}{'-pro' if is_pro else ''}.pdf"
+    safe_roast_id = re.sub(r"[^a-zA-Z0-9_-]", "", str(roast_id)) or "roast"
+    pdf_filename = f"certificate-{safe_roast_id}-{lang}{'-pro' if is_pro else ''}.pdf"
     pdf_path = CERTIFICATE_DIR / pdf_filename
 
     # If cached version exists, return it
@@ -166,8 +167,11 @@ def generate_certificate_pdf(
 
     # Candidate Name
     c.setFillColor(c_dark_ink)
-    c.setFont("Times-Bold", 26)
-    name_display = _sanitize_pdf_text(candidate_name.upper().strip()) or "ANONYMOUS CANDIDATE"
+    name_font_size = 26
+    name_display = _sanitize_pdf_text((candidate_name or "").upper().strip()) or "ANONYMOUS CANDIDATE"
+    while name_font_size > 14 and c.stringWidth(name_display, "Times-Bold", name_font_size) > (width - 140):
+        name_font_size -= 2
+    c.setFont("Times-Bold", name_font_size)
     c.drawCentredString(center_x, height - 156, name_display)
 
     # Subtle line under name
@@ -199,7 +203,7 @@ def generate_certificate_pdf(
     c.setFillColor(c_dark_ink)
     c.setFont("Helvetica-Oblique", 11)
     # Truncate verdict if excessively long to prevent layout overflow and strip emojis
-    clean_verdict = _sanitize_pdf_text(one_line_verdict.strip().replace('"', ''))
+    clean_verdict = _sanitize_pdf_text((one_line_verdict or "").strip().replace('"', ''))
     if len(clean_verdict) > 85:
         clean_verdict = clean_verdict[:82] + "..."
     c.drawCentredString(center_x, height - 334, f'Official Verdict: "{clean_verdict}"')
@@ -224,7 +228,7 @@ def generate_certificate_pdf(
     c.setFont("Helvetica-Bold", 8)
     c.drawCentredString(seal_x, seal_y - 8, band_label)
     c.setFont("Helvetica-Bold", 6)
-    c.drawCentredString(seal_x, seal_y - 20, "★ RED PEN ★")
+    c.drawCentredString(seal_x, seal_y - 20, "* RED PEN *")
 
     # 6. Bottom Signatures & Dates
     sig_y = 110
