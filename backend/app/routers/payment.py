@@ -29,15 +29,17 @@ logger = logging.getLogger("payment")
 router = APIRouter(prefix="/api", tags=["payment"])
 
 # Plan Pricing (always strictly computed server-side in paise)
-# INR 99 = 9900 paise; INR 799 = 79900 paise
+# Option C: Simple ₹29 one-time Full Resume Fix Pass (no subscription)
 PLAN_PRICES: Dict[str, int] = {
-    "monthly": 9900,   # ₹99.00 in paise
-    "annual":  79900,  # ₹799.00 in paise
+    "monthly": 2900,    # ₹29.00 one-time pass in paise (kept key for API compatibility)
+    "annual":  2900,    # ₹29.00 one-time pass in paise
+    "one_time": 2900,   # ₹29.00 one-time pass in paise
 }
 
 PLAN_NAMES: Dict[str, str] = {
-    "monthly": "Resume Roast Pro (Monthly)",
-    "annual":  "Resume Roast Pro (Annual)",
+    "monthly": "Resume Roast Full Fix Pass (One-Time)",
+    "annual":  "Resume Roast Full Fix Pass (One-Time)",
+    "one_time": "Resume Roast Full Fix Pass (One-Time)",
 }
 
 
@@ -813,7 +815,7 @@ async def create_checkout_session(payload: CheckoutRequest) -> JSONResponse:
 
     stripe.api_key = stripe_key
     norm_plan = (payload.plan or "monthly").strip().lower()
-    price_in_inr = PLAN_PRICES.get(norm_plan, 9900)
+    price_in_inr = PLAN_PRICES.get(norm_plan, 2900)
     plan_name = PLAN_NAMES.get(norm_plan, "Resume Roast Pro (Monthly)")
 
     try:

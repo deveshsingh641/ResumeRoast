@@ -290,8 +290,8 @@ export default function ResumeUploader() {
               className="text-ember underline text-xs font-semibold hover:text-amber-300 ml-5 inline-block text-left"
             >
               {isHinglish
-                ? "Get Pro for unlimited daily roasts (₹99) →"
-                : "Get Pro for unlimited daily roasts ($1.20 / ₹99) →"}
+                ? "Get Full Resume Fix Pass (₹29 one-time) →"
+                : "Get Full Resume Fix Pass (₹29 one-time) →"}
             </Link>
           )}
         </div>

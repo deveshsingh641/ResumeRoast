@@ -248,7 +248,7 @@ export default function CheckoutModal({
       const planName = annual
         ? "Resume Roast Pro (Annual)"
         : "Resume Roast Pro (Monthly)";
-      const planAmount = annual ? "₹799" : "₹99";
+      const planAmount = "₹29";
       const razorpayKey = data.key_id || import.meta.env.VITE_RAZORPAY_KEY_ID;
 
       const options = {
@@ -518,7 +518,7 @@ export default function CheckoutModal({
                 : "text-tan-dim hover:text-tan"
             }`}
           >
-            {isHinglish ? "Monthly (₹99)" : "Monthly (₹99)"}
+            {isHinglish ? "One-Time Pass (₹29)" : "One-Time Pass (₹29)"}
           </button>
           <button
             type="button"
@@ -529,9 +529,7 @@ export default function CheckoutModal({
                 : "text-tan-dim hover:text-tan"
             }`}
           >
-            {isHinglish
-              ? "Annual (₹799 · 33% Off)"
-              : "Annual (₹799 · Save 33%)"}
+            {isHinglish ? "Full Fix Pass (₹29)" : "Full Fix Pass (₹29)"}
           </button>
         </div>
 
@@ -667,9 +665,9 @@ export default function CheckoutModal({
                   Verifying Payment Signature…
                 </span>
               ) : isHinglish ? (
-                `Pay with Razorpay (${annual ? "₹799" : "₹99"}) →`
+                `Pay with Razorpay (₹29 one-time) →`
               ) : (
-                `Pay with Razorpay (${annual ? "₹799" : "₹99"}) →`
+                `Pay with Razorpay (₹29 one-time) →`
               )}
             </button>
 

@@ -138,7 +138,7 @@ def _render_dashboard_html(request: Request) -> str:
     total_roasts = stats.get("totals", {}).get("roasts", 0)
     total_battles = stats.get("totals", {}).get("battles", 0)
     total_pro = stats.get("totals", {}).get("pro_users", 0)
-    estimated_mrr = total_pro * 99
+    estimated_mrr = total_pro * 29
     total_suggestions = len(recent_suggestions)
     unique_today = stats.get("unique_visitors_today", 0)
     pageviews_today = stats.get("pageviews_today", 0)
@@ -338,7 +338,7 @@ def _render_dashboard_html(request: Request) -> str:
         </div>
 
         <div class="bg-[#1A1613] p-5 rounded-lg border border-white/10">
-            <div class="text-[11px] font-mono text-stone-400 uppercase">Estimated MRR</div>
+            <div class="text-[11px] font-mono text-stone-400 uppercase">Est. Revenue (incl. test/founder)</div>
             <div class="text-3xl font-extrabold text-emerald-400 mt-1">₹{estimated_mrr:,}</div>
             <div class="text-[11px] text-stone-400 font-mono mt-2">Monthly recurring revenue</div>
         </div>
@@ -655,7 +655,7 @@ async def get_founder_metrics(request: Request) -> JSONResponse:
     total_roasts = stats.get("totals", {}).get("roasts", 0)
     total_battles = stats.get("totals", {}).get("battles", 0)
     pro_users = stats.get("totals", {}).get("pro_users", 0)
-    estimated_mrr = pro_users * 99
+    estimated_mrr = pro_users * 29
 
     # Unit cost economics
     est_blended_ai_spend = round(total_roasts * 0.00045, 3)
@@ -724,8 +724,8 @@ async def get_founder_metrics(request: Request) -> JSONResponse:
                 "status_label": commercial_status,
                 "sub_label": commercial_sub,
                 "webhook_configured": bool(rzp["webhook_secret"]),
-                "monthly_inr": 99,
-                "annual_inr": 799,
+                "monthly_inr": 29,
+                "annual_inr": 29,
             },
             "traffic_7d": stats.get("daily_history", []),
             "recent_waitlist": recent_waitlist,

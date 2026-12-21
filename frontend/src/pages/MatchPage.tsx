@@ -958,7 +958,7 @@ export default function MatchPage() {
                         to="/pricing"
                         className="btn-primary !py-2.5 !px-6 text-xs font-mono tracking-wider uppercase inline-flex items-center gap-2"
                       >
-                        <span>Unlock Pro for Full ATS Matrix (₹99) →</span>
+                        <span>Unlock Full ATS Matrix (₹29 one-time) →</span>
                       </Link>
                     </div>
                   </div>

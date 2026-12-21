@@ -687,13 +687,13 @@ export default function FounderDashboardPage() {
         {/* Estimated MRR */}
         <div className="bg-[#1A1613] p-5 rounded-lg border border-white/10">
           <div className="text-[11px] font-mono text-tan-dim uppercase">
-            Estimated MRR
+            Est. Revenue (incl. test/founder)
           </div>
           <div className="text-3xl font-extrabold text-emerald-400 mt-1 font-display">
             ₹{(metrics?.estimated_mrr_inr ?? 0).toLocaleString("en-IN")}
           </div>
           <div className="text-[11px] text-tan-dim font-mono mt-2">
-            Monthly recurring revenue
+            ₹29 × pro rows (check Razorpay for real paid)
           </div>
         </div>
 
@@ -782,10 +782,10 @@ export default function FounderDashboardPage() {
           <div
             className="text-[11px] text-tan-dim font-mono mt-2 truncate"
             title={
-              paymentGateway?.sub_label || "Razorpay Test · ₹99/mo, ₹799/yr"
+              paymentGateway?.sub_label || "Razorpay Test · ₹29 One-Time Pass"
             }
           >
-            {paymentGateway?.sub_label || "Razorpay Test · ₹99/mo, ₹799/yr"}
+            {paymentGateway?.sub_label || "Razorpay Test · ₹29 One-Time Pass"}
           </div>
         </div>
       </div>
@@ -880,7 +880,7 @@ export default function FounderDashboardPage() {
             onChange={(e) => setOverrideAction(e.target.value as any)}
             className="bg-black/50 border border-white/20 rounded px-3 py-2 text-xs font-mono text-stone-300 focus:outline-none"
           >
-            <option value="grant_pro">Grant Pro (₹99 / Active)</option>
+            <option value="grant_pro">Grant Pro (₹29 Pass / Active)</option>
             <option value="revoke_pro">Revoke Pro (Free Tier)</option>
           </select>
           <input

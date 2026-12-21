@@ -126,8 +126,8 @@ export default function TermsPage() {
               <ul className="list-disc pl-5 mt-2 space-y-1.5 text-xs font-mono text-tan-dim">
                 <li>
                   <strong className="text-paper">Technical Faults:</strong> If
-                  you paid for a Single Roast pass (₹99) or Pro subscription
-                  (₹799) and a verified system outage or bug prevented your
+                  you paid for a Full Resume Fix Pass (₹29 one-time)
+                  and a verified system outage or bug prevented your
                   report from generating, you are entitled to a 100% full
                   refund.
                 </li>

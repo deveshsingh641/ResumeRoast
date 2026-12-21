@@ -459,8 +459,8 @@ class TestFullFeatureAudit(unittest.TestCase):
         diag_resp = self.client.get("/api/billing/diagnostics")
         self.assertEqual(diag_resp.status_code, 200)
         diag_data = diag_resp.json()
-        self.assertEqual(diag_data["plans"]["monthly"]["amount_paise"], 9900)
-        self.assertEqual(diag_data["plans"]["annual"]["amount_paise"], 79900)
+        self.assertEqual(diag_data["plans"]["monthly"]["amount_paise"], 2900)
+        self.assertEqual(diag_data["plans"]["annual"]["amount_paise"], 2900)
 
         # 9.2 Monthly order creation (₹99 = 9900 paise)
         order_resp = self.client.post(
@@ -470,7 +470,7 @@ class TestFullFeatureAudit(unittest.TestCase):
         self.assertEqual(order_resp.status_code, 200)
         order_data = order_resp.json()
         self.assertEqual(order_data["status"], "success")
-        self.assertEqual(order_data["amount"], 9900)
+        self.assertEqual(order_data["amount"], 2900)
         self.assertEqual(order_data["currency"], "INR")
 
         # 9.3 Annual order creation (₹799 = 79900 paise)
@@ -479,7 +479,7 @@ class TestFullFeatureAudit(unittest.TestCase):
             json={"email": "buyer@domain.com", "plan": "annual"},
         )
         self.assertEqual(annual_resp.status_code, 200)
-        self.assertEqual(annual_resp.json()["amount"], 79900)
+        self.assertEqual(annual_resp.json()["amount"], 2900)
 
         # 9.4 Validation errors (invalid email, amount < 100 paise)
         bad_email = self.client.post(

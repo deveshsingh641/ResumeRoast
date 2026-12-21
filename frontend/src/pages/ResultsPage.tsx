@@ -745,8 +745,8 @@ export default function ResultsPage() {
               >
                 <span>
                   {isHinglish
-                    ? "Unlock Pro ₹99 →"
-                    : "Unlock Pro ($1.20 / ₹99) →"}
+                    ? "Unlock Full Fix (₹29) →"
+                    : "Unlock Full Fix (₹29 one-time) →"}
                 </span>
               </Link>
             </div>

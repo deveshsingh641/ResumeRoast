@@ -250,7 +250,7 @@ function SampleSection() {
 function PricingSection() {
   const { i18n } = useTranslation();
   const isHinglish = normalizeLang(i18n.language) === "hi-IN";
-  const [annual, setAnnual] = useState(false);
+  const [annual] = useState(false);
   const [showWaitlist, setShowWaitlist] = useState(false);
   const [showCheckout, setShowCheckout] = useState(false);
   const isPro = useAppStore((s) => s.usage?.is_pro);
@@ -313,36 +313,9 @@ function PricingSection() {
           </h2>
           <p className="font-mono text-xs text-tan-dim mt-2">
             {isHinglish
-              ? "Koi subscription ka jhol nahi. Instant access."
-              : "No hidden fees. Instant access."}
+              ? "Koi subscription nahi. Ek baar ₹29 do, poora fix pao."
+              : "No subscription. One-time ₹29 payment. Instant full access."}
           </p>
-
-          {/* Billing Switch */}
-          <div className="inline-flex items-center gap-4 mt-6 p-1 bg-white/[0.04] border border-white/[0.08] rounded-sm">
-            <button
-              type="button"
-              onClick={() => setAnnual(false)}
-              className={`font-mono text-xs px-3 py-1.5 rounded-sm transition-colors ${
-                !annual
-                  ? "bg-bg text-paper border border-white/[0.08]"
-                  : "text-tan-dim hover:text-tan"
-              }`}
-            >
-              {isHinglish ? "Mahina" : "Monthly"}
-            </button>
-            <button
-              type="button"
-              onClick={() => setAnnual(true)}
-              className={`font-mono text-xs px-3 py-1.5 rounded-sm transition-colors ${
-                annual
-                  ? "bg-bg text-paper border border-white/[0.08]"
-                  : "text-tan-dim hover:text-tan"
-              }`}
-            >
-              {isHinglish ? "Saal" : "Annual"}{" "}
-              <span className="text-ember">(-33%)</span>
-            </button>
-          </div>
         </div>
 
         {/* 2-Card Layout */}
@@ -401,17 +374,9 @@ function PricingSection() {
                 Pro Grading
               </p>
               <div className="flex items-baseline gap-1 mb-4">
-                <span className="font-display text-3xl text-paper">
-                  {annual ? "₹799" : "₹99"}
-                </span>
+                <span className="font-display text-3xl text-paper">₹29</span>
                 <span className="font-mono text-xs text-tan-dim">
-                  {annual
-                    ? isHinglish
-                      ? "/ saal"
-                      : "/ year"
-                    : isHinglish
-                      ? "/ mahina"
-                      : "/ month"}
+                  {isHinglish ? "/ one-time pass" : "/ one-time"}
                 </span>
               </div>
               <p className="font-body text-xs text-tan mb-6 leading-relaxed">
@@ -453,13 +418,9 @@ function PricingSection() {
                 onClick={() => setShowCheckout(true)}
                 className="btn-primary w-full justify-center font-semibold text-center shadow-lg hover:shadow-xl transition-all"
               >
-                {annual
-                  ? isHinglish
-                    ? "Unlock Pro ₹799/yr →"
-                    : "Get Pro Access (₹799/yr) →"
-                  : isHinglish
-                    ? "Unlock Pro ₹99/mo →"
-                    : "Get Pro Access (₹99/mo) →"}
+                {isHinglish
+                  ? "Unlock Full Fix Pass — ₹29 →"
+                  : "Get Full Fix Pass (₹29 one-time) →"}
               </button>
             )}
           </div>

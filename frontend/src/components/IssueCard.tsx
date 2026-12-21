@@ -136,7 +136,7 @@ export function IssueCard({
             to="/pricing"
             className="btn-ghost btn-ghost-sm !border-stamp/40 text-paper hover:!border-stamp transition-colors flex items-center gap-1.5"
           >
-            <span>Unlock Pro ₹99 →</span>
+            <span>Unlock Full Fix (₹29) →</span>
           </Link>
 
           <WaitlistModal

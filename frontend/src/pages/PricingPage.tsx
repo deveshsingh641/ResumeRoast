@@ -455,7 +455,7 @@ export default function PricingPage() {
       const planName = annual
         ? "Resume Roast Pro (Annual)"
         : "Resume Roast Pro (Monthly)";
-      const planAmount = annual ? "₹799" : "₹99";
+      const planAmount = "₹29";
       const razorpayKey = data.key_id || import.meta.env.VITE_RAZORPAY_KEY_ID;
 
       const options = {
@@ -805,7 +805,7 @@ export default function PricingPage() {
               </p>
               <div className="flex items-baseline gap-1 mb-4">
                 <span className="font-display text-3xl text-paper">
-                  {annual ? "₹799" : "₹99"}
+                  ₹29
                 </span>
                 <span className="font-mono text-xs text-tan-dim">
                   {annual ? "/ year pass" : "/ month pass"}
@@ -885,8 +885,8 @@ export default function PricingPage() {
                 className="btn-primary w-full justify-center text-sm py-3 font-semibold shadow-lg hover:shadow-xl transition-all"
               >
                 {isTestMode
-                  ? `Test Razorpay Checkout (${annual ? "₹799" : "₹99"})`
-                  : `Unlock Pro Now (${annual ? "₹799" : "₹99"}) →`}
+                  ? `Test Razorpay Checkout (₹29)`
+                  : `Unlock Full Fix Pass (₹29 one-time) →`}
               </button>
             )}
           </div>
@@ -1101,7 +1101,7 @@ export default function PricingPage() {
                   <div>
                     <span className="text-tan-dim">Amount: </span>
                     <span className="text-paper font-semibold">
-                      {annual ? "₹799 (Annual Pass)" : "₹99 (Monthly Pass)"}
+                      ₹29 (One-Time Pass)
                     </span>
                   </div>
                   <div>
@@ -1182,7 +1182,7 @@ export default function PricingPage() {
               <p className="font-body text-xs text-tan leading-relaxed">
                 Selected:{" "}
                 <strong className="text-paper">
-                  {annual ? "Pro Annual Pass (₹799)" : "Pro Monthly Pass (₹99)"}
+                  Full Resume Fix Pass (₹29 one-time)
                 </strong>
                 . Enter your email to open the in-page checkout modal.
               </p>
@@ -1350,7 +1350,7 @@ export default function PricingPage() {
                         checkoutStatus === "error" ? (
                         "Retry Payment"
                       ) : (
-                        `Pay ${annual ? "₹799" : "₹99"} with UPI / Card`
+                        `Pay ₹29 with UPI / Card`
                       )}
                     </button>
                     <button

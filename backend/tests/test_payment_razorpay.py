@@ -56,8 +56,8 @@ class TestPaymentRazorpay(unittest.TestCase):
         self.assertIn("status", data)
         self.assertEqual(data["currency"], "INR")
         self.assertIn("plans", data)
-        self.assertEqual(data["plans"]["monthly"]["amount_paise"], 9900)
-        self.assertEqual(data["plans"]["annual"]["amount_paise"], 79900)
+        self.assertEqual(data["plans"]["monthly"]["amount_paise"], 2900)
+        self.assertEqual(data["plans"]["annual"]["amount_paise"], 2900)
 
     def test_billing_public_config(self):
         """Public config endpoint exposes safe client values."""
@@ -99,7 +99,7 @@ class TestPaymentRazorpay(unittest.TestCase):
             self.assertEqual(response.status_code, 200)
             data = response.json()
             self.assertEqual(data["status"], "success")
-            self.assertEqual(data["amount"], 9900)
+            self.assertEqual(data["amount"], 2900)
             self.assertEqual(data["currency"], "INR")
             self.assertTrue(data["order_id"].startswith("order_sim_"))
             self.assertTrue(data["simulated"])
@@ -121,7 +121,7 @@ class TestPaymentRazorpay(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         data = response.json()
         self.assertEqual(data["status"], "success")
-        self.assertEqual(data["amount"], 9900)
+        self.assertEqual(data["amount"], 2900)
         self.assertEqual(data["currency"], "INR")
         self.assertTrue(data["order_id"].startswith("order_"))
         self.assertFalse(data["simulated"])
@@ -134,7 +134,7 @@ class TestPaymentRazorpay(unittest.TestCase):
         )
         self.assertEqual(response.status_code, 200)
         data = response.json()
-        self.assertEqual(data["amount"], 79900)
+        self.assertEqual(data["amount"], 2900)
 
     def test_verify_simulation_payment(self):
         """Verifying simulation payment unlocks Pro in database immediately."""
