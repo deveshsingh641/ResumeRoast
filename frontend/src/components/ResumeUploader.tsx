@@ -166,44 +166,27 @@ export default function ResumeUploader() {
 
   return (
     <div className="w-full">
-      {/* Choose Your Judge Persona Selector */}
-      <div className="mb-3 text-left">
-        <div className="flex items-center justify-between mb-1.5">
-          <span className="font-mono text-[10px] sm:text-[11px] uppercase tracking-wider text-tan-dim font-bold">
-            ⚖️ {isHinglish ? "Apna Judge Chuno:" : "Choose Your Judge:"}
-          </span>
-          <span className="font-mono text-[10px] text-amber-400/90">
-            {persona === "faang_staff"
-              ? "Scale & Systems"
-              : persona === "yc_founder"
-                ? "Speed & Ownership"
-                : persona === "desi_hr"
-                  ? "Savage Hinglish"
-                  : "Balanced Brutal"}
-          </span>
-        </div>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-          {[
-            { id: "default", icon: "🔥", label: "Desk Grader" },
-            { id: "faang_staff", icon: "🏢", label: "FAANG Staff" },
-            { id: "yc_founder", icon: "🚀", label: "YC Founder" },
-            { id: "desi_hr", icon: "💀", label: "Desi HR" },
-          ].map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              onClick={() => setPersona(p.id as typeof persona)}
-              className={`px-2.5 py-2 rounded-sm font-mono text-[11px] font-semibold border transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-                persona === p.id
-                  ? "bg-amber-500/20 border-amber-400 text-amber-300 shadow-sm"
-                  : "bg-[#F5EFE0]/[0.03] border-white/10 text-tan-dim hover:text-paper hover:border-white/25"
-              }`}
-            >
-              <span>{p.icon}</span>
-              <span className="truncate">{p.label}</span>
-            </button>
-          ))}
-        </div>
+      {/* Compact Judge Persona Selector */}
+      <div className="mb-2.5 flex items-center justify-center gap-1 flex-wrap">
+        {[
+          { id: "default", label: isHinglish ? "Balanced" : "Balanced" },
+          { id: "faang_staff", label: "FAANG Staff" },
+          { id: "yc_founder", label: "YC Founder" },
+          { id: "desi_hr", label: "Desi HR" },
+        ].map((p) => (
+          <button
+            key={p.id}
+            type="button"
+            onClick={() => setPersona(p.id as typeof persona)}
+            className={`px-2.5 py-1 rounded-full font-mono text-[11px] border transition-colors cursor-pointer ${
+              persona === p.id
+                ? "bg-white/10 border-amber-400/70 text-amber-300 font-semibold"
+                : "bg-transparent border-white/10 text-tan-dim hover:text-paper hover:border-white/25"
+            }`}
+          >
+            {p.label}
+          </button>
+        ))}
       </div>
 
       {/* Empty Document Slot Dropzone */}
@@ -224,7 +207,7 @@ export default function ResumeUploader() {
             fileInputRef.current?.click();
           }
         }}
-        className={`w-full text-center px-6 py-12 sm:py-16 select-none cursor-pointer transition-all duration-120 ${
+        className={`w-full text-center px-6 py-8 sm:py-11 select-none cursor-pointer transition-all duration-120 ${
           isDragOver
             ? "border border-dashed border-stamp bg-[#E8422D]/[0.08]"
             : "border border-dashed border-tan-dim bg-[#F5EFE0]/[0.04] hover:border-tan hover:bg-[#F5EFE0]/[0.07]"

@@ -5,8 +5,6 @@ import { normalizeLang } from "@/i18n/detector";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import ScoreStamp from "@/components/ScoreStamp";
 import PaperMockup from "@/components/PaperMockup";
-import MarqueeTicker from "@/components/MarqueeTicker";
-import LiveRoastCounter from "@/components/LiveRoastCounter";
 import Footer from "@/components/Footer";
 import WaitlistModal from "@/components/WaitlistModal";
 import CheckoutModal from "@/components/CheckoutModal";
@@ -16,43 +14,41 @@ import { useAppStore } from "@/store/useAppStore";
 import { usePageTitle } from "@/utils/usePageTitle";
 import { getSampleResumes, getDailyRotationIndex } from "@/data/sampleRoast";
 
-/* ── 4 Stats Hairline Gap Grid (Section A.6) ── */
+/* ── 4 Honest Product Highlights Grid ── */
 function StatsRow() {
   const { i18n } = useTranslation();
   const isHinglish = normalizeLang(i18n.language) === "hi-IN";
   const stats = [
     {
-      value: "42,910",
-      label: isHinglish
-        ? "resumes ab tak roast ho chuke"
-        : "resumes roasted so far",
+      value: "~15s",
+      label: isHinglish ? "report taiyyar hone mein" : "average analysis time",
     },
     {
-      value: "15s",
-      label: isHinglish ? "roast milne mein" : "average turnaround",
+      value: "0",
+      label: isHinglish ? "sign-up ki zaroorat nahi" : "sign-up required to try",
     },
     {
-      value: "100%",
-      label: isHinglish ? "sign-up ki zaroorat nahi" : "no sign-up required",
+      value: "5–8",
+      label: isHinglish ? "line-by-line exact fixes" : "line-by-line rewrites",
     },
     {
-      value: "94%",
-      label: isHinglish ? "dobara roast karayenge" : "would roast again",
+      value: "7d",
+      label: isHinglish ? "auto-delete privacy guarantee" : "auto-purge privacy",
     },
   ];
 
   return (
-    <div className="w-full max-w-[960px] mx-auto mt-8 sm:mt-16 px-2 sm:px-4">
+    <div className="w-full max-w-[920px] mx-auto mt-6 sm:mt-10 px-3 sm:px-4">
       <div className="gap-grid-1px grid-cols-2 md:grid-cols-4 rounded-sm overflow-hidden border border-white/[0.08]">
         {stats.map((stat, idx) => (
           <div
             key={idx}
-            className="py-4 sm:py-6 px-2 sm:px-4 flex flex-col items-center justify-center text-center transition-colors duration-150 hover:bg-white/[0.02]"
+            className="py-4 sm:py-5 px-2 sm:px-4 flex flex-col items-center justify-center text-center transition-colors duration-150 hover:bg-white/[0.02]"
           >
-            <div className="font-display text-[22px] sm:text-[28px] md:text-[32px] text-paper tracking-tight leading-none mb-2 whitespace-nowrap select-none">
+            <div className="font-display text-[22px] sm:text-[26px] md:text-[28px] text-paper tracking-tight leading-none mb-1.5 whitespace-nowrap select-none">
               {stat.value}
             </div>
-            <div className="font-mono text-[10px] sm:text-xs text-tan-dim lowercase tracking-wide leading-relaxed max-w-[150px] mx-auto select-none">
+            <div className="font-mono text-[10px] sm:text-xs text-tan-dim lowercase tracking-wide leading-relaxed max-w-[160px] mx-auto select-none">
               {stat.label}
             </div>
           </div>
@@ -104,11 +100,11 @@ function FeatureSection() {
 
   return (
     <section
-      className="py-24 px-4 border-t border-white/[0.08]"
+      className="py-16 sm:py-20 px-4 border-t border-white/[0.08]"
       aria-label="How it works"
     >
-      <div className="max-w-[960px] mx-auto">
-        <div className="text-center mb-16">
+      <div className="max-w-[920px] mx-auto">
+        <div className="text-center mb-10 sm:mb-12">
           <p className="section-label mb-2">
             {isHinglish ? "PROCESS DEKH LE" : "HOW IT WORKS"}
           </p>
@@ -163,11 +159,11 @@ function SampleSection() {
   return (
     <section
       id="sample"
-      className="py-24 px-4 border-t border-white/[0.08]"
+      className="py-16 sm:py-20 px-4 border-t border-white/[0.08]"
       aria-label="Sample roast"
     >
-      <div className="max-w-[960px] mx-auto">
-        <div className="text-center mb-16">
+      <div className="max-w-[920px] mx-auto">
+        <div className="text-center mb-10 sm:mb-12">
           <div className="inline-flex items-center gap-2 mb-2 flex-wrap justify-center">
             <p className="section-label">
               {isHinglish ? "SAMPLE ROAST DEKH LE" : "LIVE SAMPLE ROAST"}
@@ -303,11 +299,11 @@ function PricingSection() {
   return (
     <section
       id="pricing"
-      className="py-24 px-4 border-t border-white/[0.08]"
+      className="py-16 sm:py-20 px-4 border-t border-white/[0.08]"
       aria-label="Pricing"
     >
-      <div className="max-w-[960px] mx-auto">
-        <div className="text-center mb-12">
+      <div className="max-w-[920px] mx-auto">
+        <div className="text-center mb-10">
           <p className="section-label mb-2">PRICING</p>
           <h2 className="font-display text-2xl sm:text-3xl text-paper">
             {isHinglish
@@ -456,7 +452,13 @@ function PricingSection() {
                 onClick={() => setShowCheckout(true)}
                 className="btn-primary w-full justify-center font-semibold text-center shadow-lg hover:shadow-xl transition-all"
               >
-                {isHinglish ? "Unlock Pro ₹99 →" : "Get Pro Access (₹99) →"}
+                {annual
+                  ? isHinglish
+                    ? "Unlock Pro ₹799/yr →"
+                    : "Get Pro Access (₹799/yr) →"
+                  : isHinglish
+                    ? "Unlock Pro ₹99/mo →"
+                    : "Get Pro Access (₹99/mo) →"}
               </button>
             )}
           </div>
@@ -527,11 +529,11 @@ function FAQSection() {
 
   return (
     <section
-      className="py-24 px-4 border-t border-white/[0.08]"
+      className="py-16 sm:py-20 px-4 border-t border-white/[0.08]"
       aria-label="Frequently Asked Questions"
     >
-      <div className="max-w-[800px] mx-auto text-left">
-        <div className="text-center mb-16">
+      <div className="max-w-[780px] mx-auto text-left">
+        <div className="text-center mb-10 sm:mb-12">
           <p className="section-label mb-2">
             {isHinglish ? "SAWAL JAWAB" : "FREQUENTLY ASKED"}
           </p>
@@ -581,62 +583,50 @@ export default function LandingPage() {
   const { i18n } = useTranslation();
   const lang = normalizeLang(i18n.language);
   const isHinglish = lang === "hi-IN";
-  const sampleList = getSampleResumes(lang);
-  const heroSample = sampleList[0];
 
   return (
     <main className="min-h-screen desk-cursor">
-      {/* Top Bar Header */}
-      <header className="border-b border-white/[0.08] py-3 sm:py-4 px-3 sm:px-6">
-        <div className="max-w-[960px] mx-auto flex items-center justify-between gap-2">
+      {/* Clean Minimal Top Bar */}
+      <header className="border-b border-white/[0.08] py-3 sm:py-3.5 px-3 sm:px-6 relative z-30">
+        <div className="max-w-[920px] mx-auto flex items-center justify-between gap-2">
           <Link
             to="/"
             className="font-display text-sm sm:text-lg tracking-tight text-paper select-none shrink-0"
           >
             RESUME<span className="text-stamp">ROAST</span>
           </Link>
-          <div className="flex items-center gap-1.5 sm:gap-6">
+          <div className="flex items-center gap-2 sm:gap-5">
             <nav
-              className="flex items-center gap-1.5 sm:gap-5"
+              className="flex items-center gap-2.5 sm:gap-5"
               aria-label="Main Navigation"
             >
               <Link
                 to="/battle"
-                className="font-mono text-[11px] sm:text-xs text-amber-400 hover:text-amber-300 transition-colors whitespace-nowrap"
+                className="font-mono text-[11px] sm:text-xs text-tan-dim hover:text-paper transition-colors whitespace-nowrap"
               >
-                ⚔️ <span className="hidden sm:inline">Battle</span>
+                <span className="hidden sm:inline">Battle</span>
+                <span className="sm:hidden" title="Battle Arena">⚔️</span>
               </Link>
               <Link
                 to="/wall"
-                className="font-mono text-[11px] sm:text-xs text-tan-dim hover:text-tan transition-colors whitespace-nowrap"
+                className="font-mono text-[11px] sm:text-xs text-tan-dim hover:text-paper transition-colors whitespace-nowrap"
               >
-                🔥 <span className="hidden sm:inline">Wall</span>
+                <span className="hidden sm:inline">Wall</span>
+                <span className="sm:hidden" title="Wall of Shame & Fame">🔥</span>
               </Link>
               <Link
                 to="/linkedin-roast"
-                className="font-mono text-[11px] sm:text-xs text-sky-400 hover:text-sky-300 transition-colors whitespace-nowrap"
-                title="Roast your LinkedIn headline or bio in 5 seconds"
+                className="font-mono text-[11px] sm:text-xs text-tan-dim hover:text-paper transition-colors whitespace-nowrap"
               >
-                💼 <span className="hidden sm:inline">LinkedIn</span>
+                <span className="hidden sm:inline">LinkedIn</span>
+                <span className="sm:hidden" title="LinkedIn Bio Roast">💼</span>
               </Link>
-              <a
-                href="#sample"
-                className="font-mono text-xs text-tan-dim hover:text-tan transition-colors hidden md:inline"
-              >
-                {isHinglish ? "Sample" : "Sample"}
-              </a>
               <a
                 href="#pricing"
-                className="font-mono text-xs text-tan-dim hover:text-tan transition-colors hidden md:inline"
+                className="font-mono text-xs text-tan-dim hover:text-paper transition-colors hidden md:inline"
               >
-                {isHinglish ? "Pricing" : "Pricing"}
+                Pricing
               </a>
-              <Link
-                to="/roast"
-                className="btn-ghost btn-ghost-sm !py-1 !px-2.5 sm:!px-4 text-[11px] sm:text-xs shrink-0"
-              >
-                {isHinglish ? "Roast" : "Roast"}
-              </Link>
             </nav>
             <LanguageSwitcher compact={true} className="shrink-0" />
             <UserAccountNav />
@@ -644,25 +634,12 @@ export default function LandingPage() {
         </div>
       </header>
 
-      {/* Marquee Ticker */}
-      <MarqueeTicker />
-
-      {/* ── Hero Section (Section A.2) ── */}
-      <section className="pt-6 pb-8 sm:pt-10 sm:pb-12 px-3 sm:px-4 text-center relative overflow-hidden">
-        <div className="max-w-[960px] mx-auto relative z-10">
-          {/* B.2 Live Social Proof Counter */}
-          <LiveRoastCounter />
-
-          {/* Eyebrow Line */}
-          <p className="section-label mb-2 sm:mb-3 text-[11px] sm:text-xs">
-            {isHinglish
-              ? "DESK PE POORA SACH // 100% RAW AI ROAST"
-              : "THE UNFILTERED TRUTH // 100% RAW AI ROAST"}
-          </p>
-
-          {/* Headline with Rotated Red Pen Strikethrough (A.2 Exact Spec) */}
+      {/* ── Focused, Zero-Clutter Hero ── */}
+      <section className="pt-8 pb-8 sm:pt-12 sm:pb-10 px-3 sm:px-4 text-center relative overflow-hidden">
+        <div className="max-w-[780px] mx-auto relative z-10">
+          {/* Headline */}
           {isHinglish ? (
-            <h1 className="font-display text-[clamp(1.6rem,3.2vw+0.1rem,2.85rem)] text-paper tracking-tight leading-[1.08] mb-3 sm:mb-4">
+            <h1 className="font-display text-[clamp(1.75rem,3.6vw+0.1rem,3rem)] text-paper tracking-tight leading-[1.08] mb-3">
               TERA RESUME{" "}
               <span className="red-pen-strike text-tan-dim">IMPRESSIVE</span>{" "}
               HAI...
@@ -670,7 +647,7 @@ export default function LandingPage() {
               <span className="text-stamp">BAS FLUFF HAI BHAI.</span>
             </h1>
           ) : (
-            <h1 className="font-display text-[clamp(1.6rem,3.2vw+0.1rem,2.85rem)] text-paper tracking-tight leading-[1.08] mb-3 sm:mb-4">
+            <h1 className="font-display text-[clamp(1.75rem,3.6vw+0.1rem,3rem)] text-paper tracking-tight leading-[1.08] mb-3">
               YOUR RESUME LOOKS{" "}
               <span className="red-pen-strike text-tan-dim">IMPRESSIVE</span>...
               <br />
@@ -678,61 +655,32 @@ export default function LandingPage() {
             </h1>
           )}
 
-          {/* Subcopy (A.2 Exact Spec) */}
-          <p className="font-body text-xs sm:text-sm md:text-base text-tan max-w-[580px] mx-auto mb-5 sm:mb-7 leading-relaxed px-1">
+          {/* Concise Subcopy */}
+          <p className="font-body text-xs sm:text-sm md:text-base text-tan max-w-[540px] mx-auto mb-6 leading-relaxed px-1">
             {isHinglish
-              ? "Red pen se poori marking hogi, ek pakka verdict stamp milega, aur exact line likh ke bhi denge ki fix kaise karna hai."
-              : "Brutal red pen annotations, a definitive score stamp, and exact rewrite replacements with metrics and zero fluff."}
+              ? "Brutal red-pen marking, 0–100 score stamp, aur har weak line ka exact rewrite."
+              : "Brutal red-pen feedback, a 0–100 score stamp, and concrete metric-backed rewrites in ~15 seconds."}
           </p>
 
-          {/* Direct Dropzone in Hero (0-click immediate utility) */}
-          <div className="w-full max-w-[560px] mx-auto mt-6 mb-4">
+          {/* Direct Dropzone in Hero */}
+          <div className="w-full max-w-[560px] mx-auto">
             <ResumeUploader />
           </div>
 
-          {/* Trust Signals & Direct Sample Anchor */}
-          <div className="flex flex-col items-center justify-center gap-2 mt-4 font-mono text-xs text-tan-dim select-none">
-            <p className="flex items-center gap-2 flex-wrap justify-center text-[11px] text-tan-dim/90">
-              <span>
-                🔒{" "}
-                {isHinglish
-                  ? "100% Free · 1 Roast/Day"
-                  : "100% Free · 1 Roast Daily"}
-              </span>
-              <span>·</span>
-              <span>
-                {isHinglish ? "Text PDF ya DOCX" : "Text PDF or DOCX"}
-              </span>
-              <span>·</span>
-              <span>
-                {isHinglish
-                  ? "7 din mein auto-purge"
-                  : "Auto-purged after 7 days"}
-              </span>
-            </p>
-            <div className="flex flex-wrap items-center justify-center gap-3 mt-2">
-              <Link
-                to="/roast/demo"
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-sm bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-[11px] sm:text-xs font-mono font-bold text-amber-300 transition-colors"
-              >
-                <span>⚡</span>
-                <span>
-                  {isHinglish
-                    ? "1-Click Live Demo Roast Dekho"
-                    : "Try Instant Demo Roast (No Upload)"}
-                </span>
-              </Link>
-              <a
-                href="#sample"
-                className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs text-tan-dim hover:text-amber-300 transition-colors font-medium"
-              >
-                <span>
-                  {isHinglish
-                    ? "Ya niche sample report scroll karein ↓"
-                    : "Or scroll to sample report ↓"}
-                </span>
-              </a>
-            </div>
+          {/* Minimal Trust Line + Single Secondary Action */}
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-4 mt-4 font-mono text-[11px] text-tan-dim select-none">
+            <span>
+              {isHinglish
+                ? "🔒 Free · No sign-up · Auto-deleted in 7 days"
+                : "🔒 Free · No sign-up · Auto-deleted in 7 days"}
+            </span>
+            <span className="hidden sm:inline text-white/20">|</span>
+            <Link
+              to="/roast/demo"
+              className="text-amber-400/90 hover:text-amber-300 underline underline-offset-4 transition-colors"
+            >
+              {isHinglish ? "Demo report dekho →" : "View live demo report →"}
+            </Link>
           </div>
         </div>
       </section>
@@ -746,6 +694,75 @@ export default function LandingPage() {
       {/* ── Sample Roast ── */}
       <SampleSection />
 
+      {/* ── Secondary Tools (Clean, Out of Hero) ── */}
+      <section
+        className="py-14 sm:py-16 px-4 border-t border-white/[0.08]"
+        aria-label="More tools"
+      >
+        <div className="max-w-[920px] mx-auto">
+          <div className="text-center mb-8">
+            <p className="section-label mb-1.5">
+              {isHinglish ? "AUR TOOLS" : "MORE TOOLS"}
+            </p>
+            <h2 className="font-display text-xl sm:text-2xl text-paper">
+              {isHinglish
+                ? "Sirf resume roast nahi — poora toolkit."
+                : "Go beyond a single resume roast."}
+            </h2>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-left">
+            <Link
+              to="/battle"
+              className="p-5 bg-bg border border-white/[0.08] hover:border-amber-400/40 rounded-sm transition-colors group"
+            >
+              <div className="font-mono text-xs text-amber-400 mb-1.5">
+                ⚔️ BATTLE ARENA
+              </div>
+              <p className="font-body text-sm font-semibold text-paper mb-1 group-hover:text-amber-300 transition-colors">
+                {isHinglish ? "1-on-1 Resume Dangal" : "1-on-1 Resume Face-Off"}
+              </p>
+              <p className="font-mono text-[11px] text-tan-dim leading-relaxed">
+                {isHinglish
+                  ? "Do resumes compare karo aur dekho kaun shortlist hoga."
+                  : "Pit two resumes head-to-head and let the AI crown a winner."}
+              </p>
+            </Link>
+            <Link
+              to="/linkedin-roast"
+              className="p-5 bg-bg border border-white/[0.08] hover:border-sky-400/40 rounded-sm transition-colors group"
+            >
+              <div className="font-mono text-xs text-sky-400 mb-1.5">
+                💼 ZERO UPLOAD
+              </div>
+              <p className="font-body text-sm font-semibold text-paper mb-1 group-hover:text-sky-300 transition-colors">
+                {isHinglish ? "LinkedIn Bio Roast" : "LinkedIn Headline Roast"}
+              </p>
+              <p className="font-mono text-[11px] text-tan-dim leading-relaxed">
+                {isHinglish
+                  ? "Headline ya bio paste karo — 5 second mein 2 crisp rewrites."
+                  : "Paste your headline or bio and get 2 recruiter-ready rewrites in 5s."}
+              </p>
+            </Link>
+            <Link
+              to="/wall"
+              className="p-5 bg-bg border border-white/[0.08] hover:border-stamp/40 rounded-sm transition-colors group"
+            >
+              <div className="font-mono text-xs text-stamp mb-1.5">
+                🔥 COMMUNITY FEED
+              </div>
+              <p className="font-body text-sm font-semibold text-paper mb-1 group-hover:text-stamp transition-colors">
+                {isHinglish ? "Wall of Shame & Fame" : "Wall of Shame & Fame"}
+              </p>
+              <p className="font-mono text-[11px] text-tan-dim leading-relaxed">
+                {isHinglish
+                  ? "Anonymized top aur brutal resumes se seekho — har week update."
+                  : "Browse anonymized best and worst resumes, refreshed weekly."}
+              </p>
+            </Link>
+          </div>
+        </div>
+      </section>
+
       {/* ── Pricing ── */}
       <PricingSection />
 
@@ -753,7 +770,7 @@ export default function LandingPage() {
       <FAQSection />
 
       {/* ── Bottom CTA ── */}
-      <section className="py-24 px-4 border-t border-white/[0.08] text-center">
+      <section className="py-16 sm:py-20 px-4 border-t border-white/[0.08] text-center">
         <div className="max-w-[640px] mx-auto">
           <p className="section-label mb-3">
             {isHinglish ? "ABHI ROAST KARO" : "INSTANT ROAST"}
