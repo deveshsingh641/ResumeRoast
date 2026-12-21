@@ -688,19 +688,29 @@ export default function ResultsPage() {
                   {fixesCopied ? "✓ Copied All!" : "📋 Copy All Fixes"}
                 </span>
               </button>
-              <button
-                type="button"
-                onClick={handleDownloadFixedResume}
-                disabled={downloadingFixed}
-                className="btn-primary !text-xs !py-1.5 !px-3 flex items-center gap-1.5 !bg-emerald-600 hover:!bg-emerald-500 font-mono font-bold"
-                title="Download ATS formatted markdown file with all rewrites"
-              >
-                <span>
-                  {downloadingFixed
-                    ? "Preparing…"
-                    : "📥 Download Fixed ATS (.md)"}
-                </span>
-              </button>
+              {storeUsage?.is_pro || isDemoId ? (
+                <button
+                  type="button"
+                  onClick={handleDownloadFixedResume}
+                  disabled={downloadingFixed}
+                  className="btn-primary !text-xs !py-1.5 !px-3 flex items-center gap-1.5 !bg-emerald-600 hover:!bg-emerald-500 font-mono font-bold"
+                  title="Download ATS formatted markdown file with all rewrites"
+                >
+                  <span>
+                    {downloadingFixed
+                      ? "Preparing…"
+                      : "📥 Download Fixed ATS (.md)"}
+                  </span>
+                </button>
+              ) : (
+                <Link
+                  to="/pricing"
+                  className="btn-primary !text-xs !py-1.5 !px-3 flex items-center gap-1.5 !bg-amber-600 hover:!bg-amber-500 font-mono font-bold"
+                  title="Unlock downloadable ATS-ready fixed resume with the ₹29 one-time pass"
+                >
+                  <span>🔒 Fixed ATS (.md) — ₹29</span>
+                </Link>
+              )}
               <button
                 type="button"
                 onClick={() => setIsStoryModalOpen(true)}
@@ -720,23 +730,32 @@ export default function ResultsPage() {
           />
         </section>
 
-        {/* ── 5. Pro Upgrade Banner (if truncated) ── */}
+        {/* ── 5. Pro Upgrade Banner (Projected Score Jump + Hidden Flaws) ── */}
         {result.is_truncated && !storeUsage?.is_pro && (
           <section
             aria-label="Unlock full roast"
-            className="max-w-[640px] mx-auto text-left border border-stamp/40 bg-[#E8422D]/[0.05] rounded-sm p-4 sm:p-8"
+            className="max-w-[640px] mx-auto text-left border border-stamp/50 bg-gradient-to-br from-[#E8422D]/[0.10] via-[#1A1613] to-[#14110E] rounded-sm p-5 sm:p-7 shadow-xl"
           >
+            <div className="flex flex-wrap items-center gap-2 mb-3">
+              <span className="font-mono text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-stamp/20 border border-stamp/40 text-stamp">
+                {result.overall_score}/100 NOW
+              </span>
+              <span className="font-mono text-xs text-tan-dim">→</span>
+              <span className="font-mono text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-300">
+                ~{Math.min(94, Math.max(result.overall_score + 18, 78))}/100 PROJECTED (+{Math.min(94, Math.max(result.overall_score + 18, 78)) - result.overall_score} pts)
+              </span>
+            </div>
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-6">
               <div>
                 <p className="font-display text-lg sm:text-xl text-paper mb-1">
                   {isHinglish
-                    ? `${(result.total_issues ?? (result.issues?.length ?? 0)) - (result.issues?.length ?? 0)} aur galtiyaan desk ke neeche chhipi hain.`
-                    : `${(result.total_issues ?? (result.issues?.length ?? 0)) - (result.issues?.length ?? 0)} more critical flaws hidden below the desk.`}
+                    ? `${(result.total_issues ?? (result.issues?.length ?? 0)) - (result.issues?.length ?? 0)} aur galtiyaan + saare rewrites locked hain.`
+                    : `${(result.total_issues ?? (result.issues?.length ?? 0)) - (result.issues?.length ?? 0)} more critical flaws & exact rewrites locked.`}
                 </p>
                 <p className="font-mono text-xs text-tan leading-relaxed">
                   {isHinglish
-                    ? "Pro plan mein saari chhipi galtiyaan, exact rewritten lines, aur unlimited daily roasts khul jayenge."
-                    : "Upgrade to Pro to uncover all hidden flaws, full drop-in rewritten lines, and unlimited daily roasts."}
+                    ? "Sirf ek baar ₹29 — saare flaws, drop-in STAR rewrites, aur downloadable Fixed ATS resume unlock."
+                    : "One-time ₹29 — unlock every hidden flaw, copy-paste STAR rewrites, and your downloadable Fixed ATS resume."}
                 </p>
               </div>
               <Link
@@ -745,8 +764,8 @@ export default function ResultsPage() {
               >
                 <span>
                   {isHinglish
-                    ? "Unlock Full Fix (₹29) →"
-                    : "Unlock Full Fix (₹29 one-time) →"}
+                    ? "Unlock Full Fix — ₹29 →"
+                    : "Unlock Full Fix — ₹29 →"}
                 </span>
               </Link>
             </div>

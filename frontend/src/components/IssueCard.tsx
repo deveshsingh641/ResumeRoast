@@ -37,6 +37,13 @@ export function IssueCard({
 }: IssueCardProps) {
   const { i18n } = useTranslation();
   const isHinglish = normalizeLang(i18n.language) === "hi-IN";
+  const isPro = useAppStore((state) => state.usage?.is_pro) ?? false;
+  const isDemo =
+    roastId === "demo" ||
+    roastId === "demo-roast" ||
+    roastId === "sample-roast-1" ||
+    roastId.startsWith("demo-");
+  const isFixLocked = !isPro && !isDemo && rank > 1;
   const [showFix, setShowFix] = useState(false);
   const [showWaitlist, setShowWaitlist] = useState(false);
   const [showRewriter, setShowRewriter] = useState(false);
@@ -209,8 +216,23 @@ export function IssueCard({
           </p>
         )}
 
-        {/* Fix button & toggleable suggested rewrite */}
-        {isRevealed && issue.fix && (
+        {/* Fix button & toggleable suggested rewrite (Issue #1 & demo free; #2+ locked behind ₹29 pass) */}
+        {isRevealed && issue.fix && isFixLocked ? (
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 bg-stamp/[0.06] border border-stamp/25 rounded-sm px-3 py-2">
+            <span className="font-mono text-[11px] text-tan">
+              🔒{" "}
+              {isHinglish
+                ? "Exact rewrite, AI STAR & Live Re-score locked hai."
+                : "Exact rewrite, AI STAR & Live Re-score locked."}
+            </span>
+            <Link
+              to="/pricing"
+              className="font-mono text-[11px] font-bold text-amber-300 hover:text-amber-200 underline underline-offset-2 shrink-0"
+            >
+              {isHinglish ? "Unlock Fix (₹29) →" : "Unlock Fix — ₹29 →"}
+            </Link>
+          </div>
+        ) : isRevealed && issue.fix ? (
           <div>
             <div className="flex flex-wrap items-center gap-2 sm:gap-3">
               <button
@@ -329,7 +351,7 @@ export function IssueCard({
               </div>
             )}
           </div>
-        )}
+        ) : null}
 
         {/* AI Bullet Rewriter Modal */}
         <BulletRewriterModal
